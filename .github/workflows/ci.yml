@@ -1,0 +1,44 @@
+name: CI
+
+# Build, test and pack (without pushing) on every pull request and on pushes to main/dev.
+# windows-latest: the .NET Framework package and its tests (net462 / net48) need Windows to run.
+# The binary-compatibility test downloads real Sitecore 9.0 - 10.4 assemblies from Sitecore's public
+# feed and checks every Sitecore member the package calls still exists in each.
+#
+# Nothing here has access to a publishing credential: permissions are read-only and the publishing
+# workflow is a separate file (publish.yml) that never runs on pull requests.
+
+on:
+  push:
+    branches: [ main, dev ]
+  pull_request:
+    branches: [ main, dev ]
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-test:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: |
+            8.0.x
+            10.0.x
+
+      - name: Restore
+        run: dotnet restore Reignite.Sitecore.Counters.slnx
+
+      - name: Build
+        run: dotnet build Reignite.Sitecore.Counters.slnx -c Release --no-restore
+
+      - name: Test
+        run: dotnet test Reignite.Sitecore.Counters.slnx -c Release --no-build
+
+      - name: Pack (verification only, never pushed)
+        run: |
+          dotnet pack src/Reignite.Sitecore.Counters -c Release --no-build -o ./nupkg
+          dotnet pack src/Reignite.Sitecore.Counters.RenderingHost -c Release --no-build -o ./nupkg

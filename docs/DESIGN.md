@@ -106,7 +106,7 @@ All rows [V].
 | Package | Target framework | Hosts | Depends on Sitecore? |
 |---|---|---|---|
 | `Reignite.Sitecore.Counters` | net462 (runs on 4.6.2 to 4.8.1) | CM, CD, Processing, Reporting on 9.0 to 10.4 | Compile-only (`PrivateAssets=all`) |
-| `Reignite.Sitecore.Counters.RenderingHost` | net8.0;net10.0 | ASP.NET Core rendering host, including XM Cloud headless | Compile-only, against `Sitecore.AspNetCore.SDK.LayoutService.Client` 0.1.x |
+| `Reignite.Sitecore.Counters.RenderingHost` | net8.0;net10.0 | ASP.NET Core rendering host, including XM Cloud headless | A normal dependency on `Sitecore.AspNetCore.SDK.LayoutService.Client` >= 0.1.4, so a host on an older SDK cannot install it and fail at runtime |
 | `.RenderingHost.Legacy` (SDK 20/21, net6.0) | — | Deferred until a customer needs it | — |
 | `.Identity` | — | Deferred | — |
 
