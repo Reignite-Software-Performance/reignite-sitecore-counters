@@ -1,0 +1,10 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Reignite.Sitecore.Counters/Reignite.Sitecore.Counters.csproj" />
+    <Project Path="src/Reignite.Sitecore.Counters.RenderingHost/Reignite.Sitecore.Counters.RenderingHost.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Reignite.Sitecore.Counters.Tests/Reignite.Sitecore.Counters.Tests.csproj" />
+    <Project Path="tests/Reignite.Sitecore.Counters.RenderingHost.Tests/Reignite.Sitecore.Counters.RenderingHost.Tests.csproj" />
+  </Folder>
+</Solution>

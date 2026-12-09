@@ -1,0 +1,12 @@
+<Project>
+  <!-- Installed into every consuming project (buildTransitive). Licensing is by license TEXT, not by
+       a runtime check - the same approach as the Reignite Optimizely packages. -->
+  <Target Name="ReigniteSitecoreCountersLicenseNotice_Reignite_Sitecore_Counters" BeforeTargets="CoreCompile"
+          Condition="'$(ReigniteCountersLicenseNoticeShown)' != 'true'">
+    <PropertyGroup>
+      <ReigniteCountersLicenseNoticeShown>true</ReigniteCountersLicenseNoticeShown>
+    </PropertyGroup>
+    <Message Importance="High"
+             Text="Reignite.Sitecore.Counters: free for development, testing, staging and evaluation. PRODUCTION USE REQUIRES AN ACTIVE REIGNITE PLAN: https://reigniteperformance.com. See LICENSE in the package for the full terms." />
+  </Target>
+</Project>

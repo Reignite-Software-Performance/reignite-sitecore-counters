@@ -1,0 +1,48 @@
+<Project>
+
+  <!-- Package metadata, shared by every package in this repository so it cannot drift
+       (the same arrangement as the Optimizely counters repositories). One Version for all. -->
+  <PropertyGroup>
+    <Authors>Reignite Software Performance</Authors>
+    <Company>Reignite Software Performance</Company>
+    <Copyright>Copyright (c) Reignite Software Performance. All rights reserved.</Copyright>
+    <Version>1.0.0</Version>
+    <!-- Reignite Source-Available License: free for development/test/staging/evaluation,
+         an active Reignite plan for production. A license FILE, not an SPDX expression. -->
+    <PackageLicenseFile>LICENSE</PackageLicenseFile>
+    <PackageRequireLicenseAcceptance>true</PackageRequireLicenseAcceptance>
+    <PackageProjectUrl>https://reigniteperformance.com</PackageProjectUrl>
+    <RepositoryUrl>https://github.com/Reignite-Software-Performance/reignite-sitecore-counters</RepositoryUrl>
+    <RepositoryType>git</RepositoryType>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <LangVersion>latest</LangVersion>
+    <Nullable>enable</Nullable>
+    <TreatWarningsAsErrors>false</TreatWarningsAsErrors>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <NoWarn>$(NoWarn);CS1591</NoWarn>
+    <Deterministic>true</Deterministic>
+    <ContinuousIntegrationBuild Condition="'$(GITHUB_ACTIONS)' == 'true'">true</ContinuousIntegrationBuild>
+
+    <!-- Sitecore floors. Compile against the LOWEST version supported, never a floating range:
+         a newer Sitecore loads this assembly (Sitecore assemblies are not strong-named), an older
+         one would not have the members it calls. See docs/DESIGN.md section 2.3. -->
+    <SitecoreFloorVersion>9.0.180604</SitecoreFloorVersion>
+    <!-- SolrNet 1.0.x ships with Sitecore 9.3+ (9.0-9.2 use SolrNet 0.4, whose adapters differ). -->
+    <SolrNetFloorVersion>1.0.13</SolrNetFloorVersion>
+    <!-- ISendRequestHandler (xConnect client timing) first appears in Sitecore 10.2. -->
+    <XdbCommonWebVersion>10.2.0</XdbCommonWebVersion>
+    <SitecoreAspNetCoreSdkVersion>0.1.4</SitecoreAspNetCoreSdkVersion>
+  </PropertyGroup>
+
+  <ItemGroup Condition="'$(IsPackable)' == 'true'">
+    <None Include="$(MSBuildThisFileDirectory)README.md" Pack="true" PackagePath="\" Visible="false" />
+    <None Include="$(MSBuildThisFileDirectory)LICENSE" Pack="true" PackagePath="\" Visible="false" />
+    <None Include="$(MSBuildThisFileDirectory)NOTICE" Pack="true" PackagePath="\" Visible="false" />
+  </ItemGroup>
+
+  <!-- .NET Framework reference assemblies, so a build machine needs no targeting pack. -->
+  <ItemGroup Condition="'$(TargetFrameworkIdentifier)' == '.NETFramework'">
+    <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies" Version="1.0.3" PrivateAssets="all" />
+  </ItemGroup>
+
+</Project>
