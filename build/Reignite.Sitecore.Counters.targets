@@ -9,4 +9,17 @@
     <Message Importance="High"
              Text="Reignite.Sitecore.Counters: free for development, testing, staging and evaluation. PRODUCTION USE REQUIRES AN ACTIVE REIGNITE PLAN: https://reigniteperformance.com. See LICENSE in the package for the full terms." />
   </Target>
+
+  <!-- The config patch. A packages.config project gets it copied into the site on install (content/);
+       a PackageReference project gets nothing copied, so it is added here as a LINKED Content item,
+       which a publish / Web Deploy writes to App_Config\Include\zzz.Reignite\. Skipped when the
+       project already has its own copy (the packages.config case), or with
+       ReigniteSitecoreCountersSkipConfigPatch=true. -->
+  <PropertyGroup>
+    <_ReigniteSitecoreCountersPatch>App_Config\Include\zzz.Reignite\Reignite.Sitecore.Counters.config</_ReigniteSitecoreCountersPatch>
+  </PropertyGroup>
+  <ItemGroup Condition="'$(ReigniteSitecoreCountersSkipConfigPatch)' != 'true' And !Exists('$(MSBuildProjectDirectory)\$(_ReigniteSitecoreCountersPatch)')">
+    <Content Include="$(MSBuildThisFileDirectory)..\content\$(_ReigniteSitecoreCountersPatch)"
+             Link="$(_ReigniteSitecoreCountersPatch)" Visible="false" />
+  </ItemGroup>
 </Project>
