@@ -1,0 +1,9 @@
+name: reignite-sitecore-counters
+type: library
+language: csharp
+runtime: dotnet
+testing: xunit
+description: Sitecore XP/XM performance counters (caches, data, renderings, publishing, event queue, search, xConnect) and ASP.NET Core rendering-host counters, published as the Reignite.Sitecore EventSource and Meter.
+defaultBranch: main
+ghOrg: Reignite-Software-Performance
+created: '2026-12-09T00:00:00.000Z'

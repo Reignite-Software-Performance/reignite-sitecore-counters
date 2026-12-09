@@ -1,0 +1,17 @@
+Reignite.Sitecore.Counters
+Copyright (c) Reignite Software Performance. All rights reserved.
+https://reigniteperformance.com
+
+This release is distributed under the Reignite Source-Available License 1.0
+(see LICENSE). Development, testing, staging, and evaluation are free.
+PRODUCTION USE REQUIRES AN ACTIVE REIGNITE PLAN:
+https://reigniteperformance.com
+
+These packages compile against Sitecore assemblies, which are NOT distributed
+with them. Sitecore assemblies remain subject to Sitecore's own license terms.
+
+Sitecore and its marks are trademarks of Sitecore Corporation A/S. These
+packages are an independent product of Reignite Software Performance and are
+not published, sponsored or endorsed by Sitecore. The counter source these
+packages emit ("Reignite.Sitecore") names the product being instrumented, not
+the publisher of the package.
