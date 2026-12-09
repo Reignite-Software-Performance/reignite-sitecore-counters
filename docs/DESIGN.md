@@ -129,14 +129,14 @@ All rows [V].
 | | `cache-data-hit-rate`, `cache-html-hit-rate`, `cache-path-hit-rate`, `cache-registry-hit-rate` | CachingCount per type |
 | | `cache-size-bytes`, `cache-full-count` (caches at ≥ 95 % of MaxSize) | GetAllCaches() |
 | `data-` | `data-items-accessed-count`, `data-physical-reads-count`, `data-physical-writes-count`, `data-client-reads-count` | DataCount |
-| `rendering-` | `rendering-pages-generated-count`, `rendering-renderings-count`, `rendering-cache-hit-rate`, `rendering-request-ms`, `rendering-slowest-ms` (max avg over renderings) | PresentationCount and Statistics |
+| `rendering-` | `rendering-requests-count`, `rendering-request-ms`, `rendering-renderings-count`, `rendering-cache-hit-rate`, `rendering-slowest-ms` (slowest per-rendering average this tick) | `Statistics` (request timing, and per-rendering data fed by WebForms and the MVC `renderRendering` pipeline). Not `PresentationCount`, which only WebForms increments, so it reads 0 on MVC |
 | `pipeline-` | `pipeline-executed-count`, `pipeline-aborted-count`, `pipeline-processors-count` | JobsCount |
 | `jobs-` | `jobs-executed-count`, `jobs-running-count`, `jobs-queued-count` | JobsCount and JobManager (reflection) |
 | `publishing-` | `publishing-duration-ms`, `publishing-completed-count`, `publishing-failed-count`, `publishing-items-queued-count` | publish:* events and JobsCount |
 | `eventqueue-` | `eventqueue-backlog-count`, `eventqueue-lag-ms` | IEventQueue and the EQStamp property |
 | `events-` | `events-raised-count` | SystemCount |
-| `search-` | `search-query-ms`, `search-query-count`, `search-query-errors-count`, `search-indexing-ms`, `search-indexes-rebuilding-count` | Solr factory decorator, indexing:* events and IndexCustodian |
-| `xconnect-` | `xconnect-request-ms`, `xconnect-request-count`, `xconnect-request-errors-count` | ISendRequestHandler (10.2+, opt-in) |
+| `search-` | `search-query-ms`, `search-query-count`, `search-query-errors-count`, `search-indexing-ms`, `search-rebuild-ms`, `search-indexes-rebuilding-count` | Solr factory decorator (`Reignite.Sitecore.Counters.Solr` package), `indexing:*` events keyed by (index, full rebuild), and IndexCustodian |
+| `xconnect-` | `xconnect-request-ms`, `xconnect-request-count`, `xconnect-request-errors-count` | ISendRequestHandler (10.2+, `Reignite.Sitecore.Counters.XConnect` package) |
 | `session-` | `session-acquire-ms`, `session-release-ms` | IHttpModule |
 | `logging-` | `logging-errors-count`, `logging-warnings-count` | SystemCount |
 

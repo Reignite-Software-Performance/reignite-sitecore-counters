@@ -19,16 +19,16 @@ Every 10 seconds it publishes:
 |---|---|
 | Caches | `cache-hit-rate`, `cache-hits-count`, `cache-misses-count`, `cache-clearings-count`, `cache-data-hit-rate`, `cache-html-hit-rate`, `cache-path-hit-rate`, `cache-registry-hit-rate`, `cache-size-bytes`, `cache-full-count` |
 | Data | `data-items-accessed-count`, `data-physical-reads-count`, `data-physical-writes-count`, `data-client-reads-count` |
-| Renderings | `rendering-pages-generated-count`, `rendering-renderings-count`, `rendering-cache-hit-rate`, `rendering-request-ms`, `rendering-slowest-ms` |
+| Requests, renderings | `rendering-requests-count`, `rendering-request-ms`, `rendering-renderings-count`, `rendering-cache-hit-rate`, `rendering-slowest-ms` (WebForms and MVC, from Sitecore's rendering statistics) |
 | Pipelines, jobs | `pipeline-executed-count`, `pipeline-aborted-count`, `pipeline-processors-count`, `jobs-executed-count`, `jobs-running-count`, `jobs-queued-count` |
 | Publishing | `publishing-duration-ms`, `publishing-completed-count`, `publishing-failed-count`, `publishing-items-queued-count` |
-| Event queue | `eventqueue-backlog-count`, `eventqueue-lag-ms` |
-| Search | `search-indexing-ms`, `search-indexes-rebuilding-count`; opt-in: `search-query-ms`, `search-query-count`, `search-query-errors-count` |
-| xConnect (opt-in, 10.2+) | `xconnect-request-ms`, `xconnect-request-count`, `xconnect-request-errors-count` |
+| Event queue (every 60 s) | `eventqueue-backlog-count` (capped at 10,000), `eventqueue-lag-ms` |
+| Search | `search-indexing-ms` (incremental updates), `search-rebuild-ms` (full rebuilds), `search-indexes-rebuilding-count`; with the Solr package: `search-query-ms`, `search-query-count`, `search-query-errors-count` |
+| xConnect (XConnect package, 10.2+) | `xconnect-request-ms`, `xconnect-request-count`, `xconnect-request-errors-count` |
 | Session state | `session-acquire-ms`, `session-release-ms` |
 | Logging, events | `logging-errors-count`, `logging-warnings-count`, `events-raised-count` |
 
-Units: `-count` is the change since the previous tick, `-ms` a mean over the tick (`rendering-slowest-ms` is the slowest rendering's average), `-hit-rate` 0–100, `-bytes` a gauge. A rate or mean with nothing to measure in a tick is not written, rather than written as 0.
+Units: `-count` is the change since the previous tick, `-ms` a mean over the tick (`rendering-slowest-ms` is the slowest rendering's average this tick), `-hit-rate` 0–100, `-bytes` a gauge. A rate or mean with nothing to measure in a tick is not written, rather than written as 0.
 
 On .NET Framework there are no EventCounters, so each value is one event: **event id 1, payload `(string name, double value)`**.
 
@@ -40,14 +40,19 @@ In the patch (override with a later patch file rather than editing it):
 |---|---|---|
 | `Reignite.Counters.Enabled` | `true` | `false` publishes nothing |
 | `Reignite.Counters.IntervalSeconds` | `10` | minimum 1 |
-| `Reignite.Counters.EventQueueDatabases` | `core\|master\|web` | databases this server lacks are skipped (and logged once) |
+| `Reignite.Counters.EventQueueDatabases` | `core
+| `Reignite.Counters.EventQueueIntervalSeconds` | `60` | minimum 10. The event-queue probe queries SQL, so it runs on its own timer and cannot delay the other counters |
 
-Session timing is registered before Sitecore settings load; turn it off with the appSetting `Reignite:Sitecore:SessionTiming` = `false`.
+**Event queue baseline.** Sitecore saves how far a server has processed the queue only every `EventQueue.PersistStampInterval` (10 s by default). So a healthy server reads roughly ten seconds' worth of events as backlog, and `eventqueue-lag-ms` swings between 0 and about 12,000. Alert on a level that stays well above that, not on any non-zero value.\|master\|web` | databases this server lacks are skipped (and logged once) |
 
-### Opt-in hooks
+Session timing covers only requests that use session state. It measures the stage in which ASP.NET acquires the session (and the one in which it releases it), including lock waits. Other modules handling the same stage are included, though session state dominates. It is registered before Sitecore settings load, so turn it off with the appSetting `Reignite:Sitecore:SessionTiming` = `false`.
 
-- **Solr query timing** (Sitecore 9.3+): rename `Reignite.Sitecore.Counters.Solr.config.disabled` to `.config`. It replaces Sitecore's Solr request factory; if your Solr address uses `user:password@` basic auth, set `Username` / `Password` in that patch.
-- **xConnect call timing** (Sitecore 10.2+): add the appSetting `CommonWebApiClient:SendRequestHandler` = `Reignite.Sitecore.Counters.Hooks.XConnectTimingHandler, Reignite.Sitecore.Counters`. Sitecore has one slot for this; do not enable it if your site already uses it.
+### Opt-in hooks (separate packages)
+
+These live in their own packages so a site without SolrNet or xConnect never has an assembly in `bin` that cannot load.
+
+- **`Reignite.Sitecore.Counters.Solr`** (Sitecore 9.3+; do not install on 9.0–9.2, which use SolrNet 0.4). Installing it enables Solr query timing: its patch `App_Config/Include/zzz.Reignite/Reignite.Sitecore.Counters.Solr.config` sets `solrHttpWebRequestFactory`, which **replaces** the factory Sitecore would otherwise use. If your Solr address uses `user:password@` basic auth, set `Username` / `Password` from your own secret-managed patch. If you already configure your own factory, set `InnerFactoryType` to it and it is wrapped instead of replaced.
+- **`Reignite.Sitecore.Counters.XConnect`** (Sitecore 10.2+). After installing, add the appSetting `CommonWebApiClient:SendRequestHandler` = `Reignite.Sitecore.Counters.Hooks.XConnectTimingHandler, Reignite.Sitecore.Counters.XConnect`. Sitecore has one slot for this; do not enable it if your site already uses it. `xconnect-request-errors-count` counts server errors (5xx, 408, 429) from xConnect; transport failures such as timeouts never reach the handler, so they are not counted. A 404 (for example, contact not found) is not an error.
 
 Every skipped probe and hook writes a line prefixed `[Reignite.Sitecore.Counters]` to the Sitecore log saying why.
 

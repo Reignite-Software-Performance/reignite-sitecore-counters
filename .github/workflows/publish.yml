@@ -27,7 +27,7 @@ permissions:
 
 env:
   # A missing package fails the run BEFORE anything is pushed.
-  EXPECTED_PACKAGES: Reignite.Sitecore.Counters Reignite.Sitecore.Counters.RenderingHost
+  EXPECTED_PACKAGES: Reignite.Sitecore.Counters Reignite.Sitecore.Counters.Solr Reignite.Sitecore.Counters.XConnect Reignite.Sitecore.Counters.RenderingHost
 
 jobs:
   publish:
@@ -69,6 +69,8 @@ jobs:
       - name: Pack
         run: |
           dotnet pack src/Reignite.Sitecore.Counters -c Release -o ./nupkg
+          dotnet pack src/Reignite.Sitecore.Counters.Solr -c Release -o ./nupkg
+          dotnet pack src/Reignite.Sitecore.Counters.XConnect -c Release -o ./nupkg
           dotnet pack src/Reignite.Sitecore.Counters.RenderingHost -c Release -o ./nupkg
 
       - name: Verify the expected packages were produced

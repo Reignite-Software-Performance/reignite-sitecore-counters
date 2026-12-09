@@ -14,7 +14,7 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\Reignite.Sitecore.Counters\Reignite.Sitecore.Counters.csproj" />
+    <ProjectReference Include="..\Reignite.Sitecore.Counters\Reignite.Sitecore.Counters.csproj" PrivateAssets="none" />
     <InternalsVisibleTo Include="Reignite.Sitecore.Counters.Tests" />
     <None Include="..\..\build\Reignite.Sitecore.Counters.XConnect.targets" Pack="true" PackagePath="build;buildTransitive" Visible="false" />
   </ItemGroup>
