@@ -1,0 +1,44 @@
+using System;
+
+namespace Reignite.Sitecore.Counters.Collection
+{
+    /// <summary>
+    /// Logging seam. Production writes to the Sitecore log; tests replace <see cref="Writer"/>.
+    /// Every skip and every failure is logged: a counter that silently reports nothing is the failure
+    /// mode these packages exist to prevent.
+    /// </summary>
+    internal static class CountersLog
+    {
+        private const string Prefix = "[Reignite.Sitecore.Counters] ";
+
+        public static ILogWriter Writer { get; set; } = new SitecoreLogWriter();
+
+        public static void Info(string message) => Writer.Info(Prefix + message);
+
+        public static void Warn(string message, Exception? exception = null) => Writer.Warn(Prefix + message, exception);
+    }
+
+    internal interface ILogWriter
+    {
+        void Info(string message);
+
+        void Warn(string message, Exception? exception);
+    }
+
+    internal sealed class SitecoreLogWriter : ILogWriter
+    {
+        public void Info(string message) => global::Sitecore.Diagnostics.Log.Info(message, typeof(CountersLog));
+
+        public void Warn(string message, Exception? exception)
+        {
+            if (exception is null)
+            {
+                global::Sitecore.Diagnostics.Log.Warn(message, typeof(CountersLog));
+            }
+            else
+            {
+                global::Sitecore.Diagnostics.Log.Warn(message, exception, typeof(CountersLog));
+            }
+        }
+    }
+}

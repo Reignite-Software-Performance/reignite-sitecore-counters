@@ -1,0 +1,46 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <!-- net462: Sitecore 9.0 sites run .NET Framework 4.6.2; 9.1-9.3 run 4.7.1 and 10.x 4.8, all of
+         which load a 4.6.2 assembly. One build spans 9.0 to 10.4 because Sitecore assemblies are not
+         strong-named (docs/DESIGN.md section 2.3). -->
+    <TargetFramework>net462</TargetFramework>
+    <RootNamespace>Reignite.Sitecore.Counters</RootNamespace>
+    <!-- Raw ETW metric events: .NET Framework has no EventCounter (see Telemetry/SitecoreEventSource.cs). -->
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+
+    <PackageId>Reignite.Sitecore.Counters</PackageId>
+    <Title>Reignite Sitecore Performance Counters</Title>
+    <Description>Performance counters for Sitecore XP / XM 9.0 - 10.4 (CM, CD, Processing, Reporting): caches, data reads, renderings, pipelines, jobs, publishing, event queue backlog, search, xConnect and session state, published as the Reignite.Sitecore EventSource.</Description>
+    <PackageTags>reignite;performance;counters;sitecore;diagnostics;eventsource</PackageTags>
+    <IsPackable>true</IsPackable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Include="..\Shared\*.cs" LinkBase="Shared" />
+    <InternalsVisibleTo Include="Reignite.Sitecore.Counters.Tests" />
+    <None Include="..\..\build\Reignite.Sitecore.Counters.targets" Pack="true" PackagePath="build;buildTransitive" Visible="false" />
+    <!-- The config patch. content/ is what a packages.config web project (the common case on
+         Sitecore 9/10) copies into the site on install; PackageReference projects get it from the
+         .targets as a linked Content item, so it ships with a publish. -->
+    <None Include="content\**" Pack="true" PackagePath="content" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Reference Include="System.Web" />
+    <Reference Include="System.Configuration" />
+    <Reference Include="System.Net.Http" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Compile-time only. Customers already have Sitecore; nothing of Sitecore's is redistributed,
+         and the packages are not nuspec dependencies (PrivateAssets=all). -->
+    <PackageReference Include="Sitecore.Kernel.NoReferences" Version="$(SitecoreFloorVersion)" PrivateAssets="all" />
+    <PackageReference Include="Sitecore.ContentSearch.NoReferences" Version="$(SitecoreFloorVersion)" PrivateAssets="all" />
+    <!-- SolrNet 1.0.x (Sitecore 9.3+): the opt-in Solr query timing factory. Not strong-named. -->
+    <PackageReference Include="SolrNet.Core" Version="$(SolrNetFloorVersion)" PrivateAssets="all" />
+    <!-- ISendRequestHandler: the opt-in xConnect timing handler (Sitecore 10.2+). netstandard2.0. -->
+    <PackageReference Include="Sitecore.Xdb.Common.Web" Version="$(XdbCommonWebVersion)" PrivateAssets="all" ExcludeAssets="runtime" />
+  </ItemGroup>
+
+</Project>

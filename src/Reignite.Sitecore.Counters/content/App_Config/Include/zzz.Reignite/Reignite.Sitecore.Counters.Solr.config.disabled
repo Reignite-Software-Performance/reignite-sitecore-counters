@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  OPT-IN Solr query timing (search-query-ms, search-query-count, search-query-errors-count).
+  Sitecore 9.3 and later only. Rename to .config to enable.
+
+  This sets solrHttpWebRequestFactory, which REPLACES Sitecore's built-in request factory. If your
+  Solr connection string carries user:password@ basic auth, set Username and Password below instead
+  (use your own secret-management patching; never commit the password).
+-->
+<configuration xmlns:patch="http://www.sitecore.net/xmlconfig/">
+  <sitecore>
+    <contentSearch>
+      <indexConfigurations>
+        <solrHttpWebRequestFactory type="Reignite.Sitecore.Counters.Hooks.SolrTimingRequestFactory, Reignite.Sitecore.Counters">
+          <!-- <Username>solr-user</Username> -->
+          <!-- <Password>...</Password> -->
+        </solrHttpWebRequestFactory>
+      </indexConfigurations>
+    </contentSearch>
+  </sitecore>
+</configuration>
