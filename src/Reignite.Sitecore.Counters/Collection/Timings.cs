@@ -9,6 +9,7 @@ namespace Reignite.Sitecore.Counters.Collection
     {
         public static readonly TimingAccumulator Publishing = new TimingAccumulator();
         public static readonly TimingAccumulator Indexing = new TimingAccumulator();
+        public static readonly TimingAccumulator Rebuild = new TimingAccumulator();
         public static readonly TimingAccumulator SearchQuery = new TimingAccumulator();
         public static readonly TimingAccumulator XConnectRequest = new TimingAccumulator();
         public static readonly TimingAccumulator SessionAcquire = new TimingAccumulator();

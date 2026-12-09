@@ -1,0 +1,27 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- A separate package, not part of Reignite.Sitecore.Counters, so that sites without this
+       dependency never have a type in bin that cannot load (a type scanner calling GetTypes() on every
+       bin assembly would otherwise fail on them). -->
+  <PropertyGroup>
+    <TargetFramework>net462</TargetFramework>
+    <RootNamespace>Reignite.Sitecore.Counters.Hooks</RootNamespace>
+    <PackageId>Reignite.Sitecore.Counters.XConnect</PackageId>
+    <Title>Reignite Sitecore Performance Counters - XConnect timing</Title>
+    <Description>Opt-in xConnect client call timing for Reignite.Sitecore.Counters (Sitecore 10.2 - 10.4): xconnect-request-ms, xconnect-request-count, xconnect-request-errors-count. Enabled with one web.config appSetting.</Description>
+    <PackageTags>reignite;performance;counters;sitecore;diagnostics;xconnect</PackageTags>
+    <IsPackable>true</IsPackable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Reignite.Sitecore.Counters\Reignite.Sitecore.Counters.csproj" />
+    <InternalsVisibleTo Include="Reignite.Sitecore.Counters.Tests" />
+    <None Include="..\..\build\Reignite.Sitecore.Counters.XConnect.targets" Pack="true" PackagePath="build;buildTransitive" Visible="false" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- ISendRequestHandler first appears in Sitecore 10.2 (netstandard2.0). -->
+    <PackageReference Include="Sitecore.Xdb.Common.Web" Version="$(XdbCommonWebVersion)" PrivateAssets="all" ExcludeAssets="runtime" />
+  </ItemGroup>
+
+</Project>

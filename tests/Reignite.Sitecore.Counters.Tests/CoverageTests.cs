@@ -27,7 +27,8 @@ namespace Reignite.Sitecore.Counters.Tests
             }
 
             var hooks = new HookState { SolrTimingInstalled = true, XConnectTimingInstalled = true };
-            var rendering = new FakeRenderingStatisticsSource { SlowestAverageRenderingMs = 5 };
+            var rendering = new FakeRenderingStatisticsSource();
+            rendering.Render("site|Header", 1, 0, 1);
             var queue = new FakeEventQueueSource();
             queue.Backlogs.Add(new EventQueueBacklog("web", 3, queue.UtcNow.AddSeconds(-2)));
             var probes = new IProbe[]
@@ -56,8 +57,10 @@ namespace Reignite.Sitecore.Counters.Tests
             reader.Add(SitecoreCounterKeys.CacheMisses, 5);
             rendering.RequestCount = 4;
             rendering.RequestTimeMs = 400;
+            rendering.Render("site|Header", 4, 2, 40);
             Timings.Publishing.Record(1000);
             Timings.Indexing.Record(50);
+            Timings.Rebuild.Record(60000);
             Timings.SearchQuery.Record(12);
             Timings.XConnectRequest.Record(30);
             Timings.SessionAcquire.Record(1);

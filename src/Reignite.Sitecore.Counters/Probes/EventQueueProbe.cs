@@ -16,8 +16,13 @@ namespace Reignite.Sitecore.Counters.Probes
     /// <c>IEventQueue.GetQueuedEventCount()</c> is NOT this: it is <c>SELECT COUNT(*)</c> of the whole
     /// table. The backlog is computed from this instance's persisted stamp,
     /// <c>EQStamp_&lt;InstanceName&gt;</c> in the database property store (verified 9.0 - 10.4). Sitecore
-    /// persists that stamp every <c>EventQueue.PersistStampInterval</c>, so the backlog reads a few
-    /// events high between saves.
+    /// persists that stamp only when processing runs after <c>EventQueue.PersistStampInterval</c>
+    /// (default 10 s), so on a HEALTHY server the backlog reads roughly "event rate x 10 s" and the lag
+    /// saw-tooths between 0 and about 12 s; during a large publish that can be hundreds of events.
+    /// Alert on a sustained level well above that, not on any non-zero value. The count stops at
+    /// <see cref="SitecoreEventQueueBacklogSource.BacklogCap"/>. Runs on its own, slower timer
+    /// (<c>Reignite.Counters.EventQueueIntervalSeconds</c>) so a slow database cannot stall the
+    /// other probes.
     /// </remarks>
     internal sealed class EventQueueProbe : IProbe
     {
@@ -81,13 +86,20 @@ namespace Reignite.Sitecore.Counters.Probes
 
     internal sealed class SitecoreEventQueueBacklogSource : IEventQueueBacklogSource
     {
+        /// <summary>The backlog count stops at this; beyond it, "very behind" is all that matters.</summary>
+        internal const int BacklogCap = 10000;
+
         // Stamp is a SQL Server rowversion; the persisted value is its 64-bit sequence. CAST(bigint AS
-        // BINARY(8)) is big-endian, which orders the same way as rowversion. Created is UTC.
+        // BINARY(8)) is big-endian and orders like rowversion - Sitecore's own query does the same.
+        // Two cheap statements rather than COUNT + MIN over the whole backlog: the oldest unprocessed
+        // event is the first by Stamp, and the count is capped so a huge backlog costs a bounded scan.
         private const string BacklogSql =
-            "SELECT COUNT_BIG(*), MIN([Created]) FROM [EventQueue] WITH (NOLOCK) WHERE [Stamp] > CAST(@stamp AS BINARY(8))";
+            "SELECT TOP (1) [Created] FROM [EventQueue] WITH (NOLOCK) WHERE [Stamp] > CAST(@stamp AS BINARY(8)) ORDER BY [Stamp];" +
+            "SELECT COUNT_BIG(*) FROM (SELECT TOP (@cap) 1 AS [x] FROM [EventQueue] WITH (NOLOCK) WHERE [Stamp] > CAST(@stamp AS BINARY(8))) AS [q];";
 
         private readonly IReadOnlyList<string> _databases;
         private readonly HashSet<string> _reported = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        private readonly Dictionary<string, string> _lastError = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
 
         public SitecoreEventQueueBacklogSource(IReadOnlyList<string> databases) => _databases = databases;
 
@@ -95,14 +107,32 @@ namespace Reignite.Sitecore.Counters.Probes
 
         public IEnumerable<EventQueueBacklog> GetBacklogs()
         {
+            // Materialized, each database isolated: one that throws (a NullPropertyStore, SQL down)
+            // must not lose the others for this tick.
+            var backlogs = new List<EventQueueBacklog>();
             foreach (var name in _databases)
             {
-                var backlog = Read(name);
-                if (backlog.HasValue)
+                try
                 {
-                    yield return backlog.Value;
+                    var backlog = Read(name);
+                    if (backlog.HasValue)
+                    {
+                        backlogs.Add(backlog.Value);
+                    }
+
+                    _lastError.Remove(name);
+                }
+                catch (Exception ex)
+                {
+                    if (!_lastError.TryGetValue(name, out var last) || last != ex.Message)
+                    {
+                        _lastError[name] = ex.Message;
+                        CountersLog.Warn("event queue backlog for '" + name + "' could not be read; retried next tick, logged again only if the error changes.", ex);
+                    }
                 }
             }
+
+            return backlogs;
         }
 
         private EventQueueBacklog? Read(string name)
@@ -114,10 +144,10 @@ namespace Reignite.Sitecore.Counters.Probes
                 return null;
             }
 
-            var connection = ConfigurationManager.ConnectionStrings[database.ConnectionStringName]?.ConnectionString;
-            if (string.IsNullOrEmpty(connection))
+            var configured = ConfigurationManager.ConnectionStrings[database.ConnectionStringName]?.ConnectionString;
+            if (string.IsNullOrEmpty(configured))
             {
-                SkipOnce(name, "connection string '" + database.ConnectionStringName + "' is not a SQL connection string in ConnectionStrings.config");
+                SkipOnce(name, "connection string '" + database.ConnectionStringName + "' is not in ConnectionStrings.config");
                 return null;
             }
 
@@ -128,18 +158,24 @@ namespace Reignite.Sitecore.Counters.Probes
                 return null;
             }
 
+            // A short connect timeout: this runs on the collector's own timer, but a SQL outage should
+            // cost seconds per tick, not the default fifteen per database.
+            var connection = new SqlConnectionStringBuilder(configured) { ConnectTimeout = 3 }.ConnectionString;
             using (var sql = new SqlConnection(connection))
             using (var command = new SqlCommand(BacklogSql, sql))
             {
                 command.Parameters.AddWithValue("@stamp", stamp);
+                command.Parameters.AddWithValue("@cap", BacklogCap);
                 command.CommandTimeout = 5;
                 sql.Open();
                 using (var reader = command.ExecuteReader())
                 {
+                    DateTime? oldest = reader.Read() && !reader.IsDBNull(0)
+                        ? DateTime.SpecifyKind(reader.GetDateTime(0), DateTimeKind.Utc)
+                        : (DateTime?)null;
+                    reader.NextResult();
                     reader.Read();
-                    var count = reader.GetInt64(0);
-                    DateTime? oldest = reader.IsDBNull(1) ? (DateTime?)null : DateTime.SpecifyKind(reader.GetDateTime(1), DateTimeKind.Utc);
-                    return new EventQueueBacklog(name, count, oldest);
+                    return new EventQueueBacklog(name, reader.GetInt64(0), oldest);
                 }
             }
         }

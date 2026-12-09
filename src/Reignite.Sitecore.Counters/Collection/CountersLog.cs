@@ -1,4 +1,5 @@
 using System;
+using System.Diagnostics;
 
 namespace Reignite.Sitecore.Counters.Collection
 {
@@ -25,19 +26,41 @@ namespace Reignite.Sitecore.Counters.Collection
         void Warn(string message, Exception? exception);
     }
 
+    /// <summary>
+    /// Writes to the Sitecore log. Logging is called from inside the hooks' guards, so it must not
+    /// throw itself: if Sitecore's log is unavailable (very early startup, a broken log4net config) the
+    /// entry goes to <see cref="Trace"/> instead, with the reason, rather than escaping into Sitecore.
+    /// </summary>
     internal sealed class SitecoreLogWriter : ILogWriter
     {
-        public void Info(string message) => global::Sitecore.Diagnostics.Log.Info(message, typeof(CountersLog));
+        public void Info(string message)
+        {
+            try
+            {
+                global::Sitecore.Diagnostics.Log.Info(message, typeof(CountersLog));
+            }
+            catch (Exception logFailure)
+            {
+                Trace.TraceInformation(message + " (Sitecore log unavailable: " + logFailure.Message + ")");
+            }
+        }
 
         public void Warn(string message, Exception? exception)
         {
-            if (exception is null)
+            try
             {
-                global::Sitecore.Diagnostics.Log.Warn(message, typeof(CountersLog));
+                if (exception is null)
+                {
+                    global::Sitecore.Diagnostics.Log.Warn(message, typeof(CountersLog));
+                }
+                else
+                {
+                    global::Sitecore.Diagnostics.Log.Warn(message, exception, typeof(CountersLog));
+                }
             }
-            else
+            catch (Exception logFailure)
             {
-                global::Sitecore.Diagnostics.Log.Warn(message, exception, typeof(CountersLog));
+                Trace.TraceWarning(message + " " + exception + " (Sitecore log unavailable: " + logFailure.Message + ")");
             }
         }
     }

@@ -11,7 +11,7 @@
 
     <PackageId>Reignite.Sitecore.Counters</PackageId>
     <Title>Reignite Sitecore Performance Counters</Title>
-    <Description>Performance counters for Sitecore XP / XM 9.0 - 10.4 (CM, CD, Processing, Reporting): caches, data reads, renderings, pipelines, jobs, publishing, event queue backlog, search, xConnect and session state, published as the Reignite.Sitecore EventSource.</Description>
+    <Description>Performance counters for Sitecore XP / XM 9.0 - 10.4 (CM, CD, Processing, Reporting): caches, data reads, renderings, pipelines, jobs, publishing, event queue backlog, search indexing and session state, published as the Reignite.Sitecore EventSource.</Description>
     <PackageTags>reignite;performance;counters;sitecore;diagnostics;eventsource</PackageTags>
     <IsPackable>true</IsPackable>
   </PropertyGroup>
@@ -19,6 +19,9 @@
   <ItemGroup>
     <Compile Include="..\Shared\*.cs" LinkBase="Shared" />
     <InternalsVisibleTo Include="Reignite.Sitecore.Counters.Tests" />
+    <!-- The opt-in hook packages write into the same timing accumulators. -->
+    <InternalsVisibleTo Include="Reignite.Sitecore.Counters.Solr" />
+    <InternalsVisibleTo Include="Reignite.Sitecore.Counters.XConnect" />
     <None Include="..\..\build\Reignite.Sitecore.Counters.targets" Pack="true" PackagePath="build;buildTransitive" Visible="false" />
     <!-- The config patch. content/ is what a packages.config web project (the common case on
          Sitecore 9/10) copies into the site on install; PackageReference projects get it from the
@@ -29,7 +32,6 @@
   <ItemGroup>
     <Reference Include="System.Web" />
     <Reference Include="System.Configuration" />
-    <Reference Include="System.Net.Http" />
   </ItemGroup>
 
   <ItemGroup>
@@ -37,10 +39,6 @@
          and the packages are not nuspec dependencies (PrivateAssets=all). -->
     <PackageReference Include="Sitecore.Kernel.NoReferences" Version="$(SitecoreFloorVersion)" PrivateAssets="all" />
     <PackageReference Include="Sitecore.ContentSearch.NoReferences" Version="$(SitecoreFloorVersion)" PrivateAssets="all" />
-    <!-- SolrNet 1.0.x (Sitecore 9.3+): the opt-in Solr query timing factory. Not strong-named. -->
-    <PackageReference Include="SolrNet.Core" Version="$(SolrNetFloorVersion)" PrivateAssets="all" />
-    <!-- ISendRequestHandler: the opt-in xConnect timing handler (Sitecore 10.2+). netstandard2.0. -->
-    <PackageReference Include="Sitecore.Xdb.Common.Web" Version="$(XdbCommonWebVersion)" PrivateAssets="all" ExcludeAssets="runtime" />
   </ItemGroup>
 
 </Project>

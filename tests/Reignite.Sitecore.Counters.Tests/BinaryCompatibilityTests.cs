@@ -29,23 +29,26 @@ namespace Reignite.Sitecore.Counters.Tests
                 BuildPaths.PackageLib(floor ? "Sitecore.ContentSearch.NoReferences" : "Sitecore.ContentSearch", version, "Sitecore.ContentSearch.dll"),
             };
 
-            var unresolved = Unresolved(dirs, scope => scope.StartsWith("Sitecore.Kernel") || scope.StartsWith("Sitecore.ContentSearch"), out var checkedCount);
+            var unresolved = Unresolved(typeof(StartCollector).Assembly.Location, dirs, scope => scope.StartsWith("Sitecore.Kernel") || scope.StartsWith("Sitecore.ContentSearch"), out var checkedCount);
             Assert.Empty(unresolved);
             // Guard against a vacuous pass (a scope filter that matches nothing would "pass").
             Assert.True(checkedCount >= 40, "only " + checkedCount + " Sitecore references were checked");
         }
 
         [Fact]
-        public void Opt_in_hooks_resolve_against_Sitecore_10_4()
+        public void Solr_hook_resolves_against_the_SolrNet_Sitecore_10_4_ships()
         {
-            var dirs = new List<string>
-            {
-                BuildPaths.PackageLib("Sitecore.Xdb.Common.Web", "10.4.0", "Sitecore.Xdb.Common.Web.dll"),
-                BuildPaths.PackageLib("SolrNet.Core", "1.0.19", "SolrNet.dll"),
-            };
-
-            Assert.Empty(Unresolved(dirs, scope => scope == "Sitecore.Xdb.Common.Web" || scope == "SolrNet", out var checkedCount));
+            var dirs = new List<string> { BuildPaths.PackageLib("SolrNet.Core", "1.0.19", "SolrNet.dll") };
+            Assert.Empty(Unresolved(typeof(SolrTimingRequestFactory).Assembly.Location, dirs, scope => scope == "SolrNet", out var checkedCount));
             Assert.True(checkedCount >= 40, "only " + checkedCount + " references were checked");
+        }
+
+        [Fact]
+        public void XConnect_hook_resolves_against_Sitecore_10_4()
+        {
+            var dirs = new List<string> { BuildPaths.PackageLib("Sitecore.Xdb.Common.Web", "10.4.0", "Sitecore.Xdb.Common.Web.dll") };
+            Assert.Empty(Unresolved(typeof(XConnectTimingHandler).Assembly.Location, dirs, scope => scope == "Sitecore.Xdb.Common.Web", out var checkedCount));
+            Assert.True(checkedCount >= 1, "no xConnect references were checked");
         }
 
         /// <summary>
@@ -79,7 +82,7 @@ namespace Reignite.Sitecore.Counters.Tests
             return null;
         }
 
-        private static List<string> Unresolved(IEnumerable<string> searchDirectories, Func<string, bool> inScope, out int checkedCount)
+        private static List<string> Unresolved(string assemblyPath, IEnumerable<string> searchDirectories, Func<string, bool> inScope, out int checkedCount)
         {
             // ONLY the version under test. The default resolver also searches "." and "bin" - the test
             // output, which holds the 9.0 floor copied in by the project reference - and resolving
@@ -92,7 +95,7 @@ namespace Reignite.Sitecore.Counters.Tests
                 resolver.AddSearchDirectory(dir);
             }
 
-            var path = typeof(StartCollector).Assembly.Location;
+            var path = assemblyPath;
             var module = ModuleDefinition.ReadModule(path, new ReaderParameters { AssemblyResolver = resolver });
 
             var failures = new List<string>();

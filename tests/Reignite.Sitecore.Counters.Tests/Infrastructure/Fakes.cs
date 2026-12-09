@@ -62,7 +62,15 @@ namespace Reignite.Sitecore.Counters.Tests.Infrastructure
 
         public double RequestTimeMs { get; set; }
 
-        public double? SlowestAverageRenderingMs { get; set; }
+        public Dictionary<string, RenderingSample> Renderings { get; } = new Dictionary<string, RenderingSample>();
+
+        public void Render(string key, long renders, long fromCache, double totalMs)
+        {
+            Renderings.TryGetValue(key, out var s);
+            Renderings[key] = new RenderingSample(key, s.RenderCount + renders, s.UsedCache + fromCache, s.TotalMs + totalMs);
+        }
+
+        public IEnumerable<RenderingSample> GetRenderings() => Renderings.Values;
     }
 
     internal sealed class FakeJobStateSource : IJobStateSource

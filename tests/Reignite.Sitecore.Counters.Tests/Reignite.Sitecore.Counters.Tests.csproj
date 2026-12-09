@@ -8,6 +8,8 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\src\Reignite.Sitecore.Counters\Reignite.Sitecore.Counters.csproj" />
+    <ProjectReference Include="..\..\src\Reignite.Sitecore.Counters.Solr\Reignite.Sitecore.Counters.Solr.csproj" />
+    <ProjectReference Include="..\..\src\Reignite.Sitecore.Counters.XConnect\Reignite.Sitecore.Counters.XConnect.csproj" />
   </ItemGroup>
 
   <ItemGroup>
@@ -38,8 +40,8 @@
       <_Parameter2>$(NuGetPackageRoot)</_Parameter2>
     </AssemblyAttribute>
     <AssemblyAttribute Include="System.Reflection.AssemblyMetadataAttribute">
-      <_Parameter1>ConfigPatchDirectory</_Parameter1>
-      <_Parameter2>$(MSBuildThisFileDirectory)..\..\src\Reignite.Sitecore.Counters\content\App_Config\Include\zzz.Reignite</_Parameter2>
+      <_Parameter1>SourceDirectory</_Parameter1>
+      <_Parameter2>$(MSBuildThisFileDirectory)..\..\src</_Parameter2>
     </AssemblyAttribute>
   </ItemGroup>
 

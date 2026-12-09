@@ -25,6 +25,7 @@ namespace Reignite.Sitecore.Counters.Probes
             WriteMean(sink, CounterNames.Publishing.DurationMs, publishing);
 
             WriteMean(sink, CounterNames.Search.IndexingMs, Timings.Indexing.Drain());
+            WriteMean(sink, CounterNames.Search.RebuildMs, Timings.Rebuild.Drain());
 
             var search = Timings.SearchQuery.Drain();
             if (_hooks.SolrTimingInstalled)

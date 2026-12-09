@@ -52,7 +52,8 @@ namespace Reignite.Sitecore.Counters.Telemetry
         public static class Rendering
         {
             private const string Prefix = "rendering-";
-            public const string PagesGeneratedCount = Prefix + "pages-generated-count";
+            /// <summary>Requests handled by Sitecore this tick (all of them, including the CM shell).</summary>
+            public const string RequestsCount = Prefix + "requests-count";
             public const string RenderingsCount = Prefix + "renderings-count";
             public const string CacheHitRate = Prefix + "cache-hit-rate";
             public const string RequestMs = Prefix + "request-ms";
@@ -103,7 +104,10 @@ namespace Reignite.Sitecore.Counters.Telemetry
             public const string QueryMs = Prefix + "query-ms";
             public const string QueryCount = Prefix + "query-count";
             public const string QueryErrorsCount = Prefix + "query-errors-count";
+            /// <summary>Mean incremental index update time (full rebuilds are <see cref="RebuildMs"/>).</summary>
             public const string IndexingMs = Prefix + "indexing-ms";
+            /// <summary>Mean full index rebuild time, for rebuilds that finished this tick.</summary>
+            public const string RebuildMs = Prefix + "rebuild-ms";
             public const string IndexesRebuildingCount = Prefix + "indexes-rebuilding-count";
         }
 
@@ -166,14 +170,14 @@ namespace Reignite.Sitecore.Counters.Telemetry
             Cache.DataHitRate, Cache.HtmlHitRate, Cache.PathHitRate, Cache.RegistryHitRate,
             Cache.SizeBytes, Cache.FullCount,
             Data.ItemsAccessedCount, Data.PhysicalReadsCount, Data.PhysicalWritesCount, Data.ClientReadsCount,
-            Rendering.PagesGeneratedCount, Rendering.RenderingsCount, Rendering.CacheHitRate,
+            Rendering.RequestsCount, Rendering.RenderingsCount, Rendering.CacheHitRate,
             Rendering.RequestMs, Rendering.SlowestMs,
             Pipeline.ExecutedCount, Pipeline.AbortedCount, Pipeline.ProcessorsCount,
             Jobs.ExecutedCount, Jobs.RunningCount, Jobs.QueuedCount,
             Publishing.DurationMs, Publishing.CompletedCount, Publishing.FailedCount, Publishing.ItemsQueuedCount,
             EventQueue.BacklogCount, EventQueue.LagMs,
             Events.RaisedCount,
-            Search.QueryMs, Search.QueryCount, Search.QueryErrorsCount, Search.IndexingMs, Search.IndexesRebuildingCount,
+            Search.QueryMs, Search.QueryCount, Search.QueryErrorsCount, Search.IndexingMs, Search.RebuildMs, Search.IndexesRebuildingCount,
             XConnect.RequestMs, XConnect.RequestCount, XConnect.RequestErrorsCount,
             Session.AcquireMs, Session.ReleaseMs,
             Logging.ErrorsCount, Logging.WarningsCount,

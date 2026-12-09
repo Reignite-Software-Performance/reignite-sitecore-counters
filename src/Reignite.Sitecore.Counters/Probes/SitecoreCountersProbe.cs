@@ -56,10 +56,6 @@ namespace Reignite.Sitecore.Counters.Probes
             sink.Write(CounterNames.Data.PhysicalWritesCount, Get(SitecoreCounterKeys.DataPhysicalWrites));
             sink.Write(CounterNames.Data.ClientReadsCount, Get(SitecoreCounterKeys.DataClientDataReads));
 
-            sink.Write(CounterNames.Rendering.PagesGeneratedCount, Get(SitecoreCounterKeys.RenderingPagesGenerated));
-            sink.Write(CounterNames.Rendering.RenderingsCount, Get(SitecoreCounterKeys.RenderingRenderingsRendered));
-            // ControlsRenderedFromCache is a subset of ControlsRendered.
-            WriteRate(sink, CounterNames.Rendering.CacheHitRate, Get(SitecoreCounterKeys.RenderingControlsRenderedFromCache), Get(SitecoreCounterKeys.RenderingControlsRendered));
 
             sink.Write(CounterNames.Pipeline.ExecutedCount, Get(SitecoreCounterKeys.PipelinesPipelinesExecuted));
             sink.Write(CounterNames.Pipeline.AbortedCount, Get(SitecoreCounterKeys.PipelinesPipelinesAborted));
@@ -109,10 +105,6 @@ namespace Reignite.Sitecore.Counters.Probes
         public const string DataPhysicalReads = nameof(DataPhysicalReads);
         public const string DataPhysicalWrites = nameof(DataPhysicalWrites);
         public const string DataClientDataReads = nameof(DataClientDataReads);
-        public const string RenderingPagesGenerated = nameof(RenderingPagesGenerated);
-        public const string RenderingRenderingsRendered = nameof(RenderingRenderingsRendered);
-        public const string RenderingControlsRendered = nameof(RenderingControlsRendered);
-        public const string RenderingControlsRenderedFromCache = nameof(RenderingControlsRenderedFromCache);
         public const string PipelinesPipelinesExecuted = nameof(PipelinesPipelinesExecuted);
         public const string PipelinesPipelinesAborted = nameof(PipelinesPipelinesAborted);
         public const string PipelinesProcessorsExecuted = nameof(PipelinesProcessorsExecuted);
@@ -146,10 +138,6 @@ namespace Reignite.Sitecore.Counters.Probes
                 [SitecoreCounterKeys.DataPhysicalReads] = global::Sitecore.Diagnostics.PerformanceCounters.DataCount.DataPhysicalReads.Value,
                 [SitecoreCounterKeys.DataPhysicalWrites] = global::Sitecore.Diagnostics.PerformanceCounters.DataCount.DataPhysicalWrites.Value,
                 [SitecoreCounterKeys.DataClientDataReads] = global::Sitecore.Diagnostics.PerformanceCounters.DataCount.DataClientDataReads.Value,
-                [SitecoreCounterKeys.RenderingPagesGenerated] = global::Sitecore.Diagnostics.PerformanceCounters.PresentationCount.RenderingPagesGenerated.Value,
-                [SitecoreCounterKeys.RenderingRenderingsRendered] = global::Sitecore.Diagnostics.PerformanceCounters.PresentationCount.RenderingRenderingsRendered.Value,
-                [SitecoreCounterKeys.RenderingControlsRendered] = global::Sitecore.Diagnostics.PerformanceCounters.PresentationCount.RenderingControlsRendered.Value,
-                [SitecoreCounterKeys.RenderingControlsRenderedFromCache] = global::Sitecore.Diagnostics.PerformanceCounters.PresentationCount.RenderingControlsRenderedFromCache.Value,
                 [SitecoreCounterKeys.PipelinesPipelinesExecuted] = global::Sitecore.Diagnostics.PerformanceCounters.JobsCount.PipelinesPipelinesExecuted.Value,
                 [SitecoreCounterKeys.PipelinesPipelinesAborted] = global::Sitecore.Diagnostics.PerformanceCounters.JobsCount.PipelinesPipelinesAborted.Value,
                 [SitecoreCounterKeys.PipelinesProcessorsExecuted] = global::Sitecore.Diagnostics.PerformanceCounters.JobsCount.PipelinesProcessorsExecuted.Value,

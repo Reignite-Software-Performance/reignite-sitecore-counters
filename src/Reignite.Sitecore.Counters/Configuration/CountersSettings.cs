@@ -13,12 +13,16 @@ namespace Reignite.Sitecore.Counters.Configuration
         public const string EnabledSetting = "Reignite.Counters.Enabled";
         public const string IntervalSetting = "Reignite.Counters.IntervalSeconds";
         public const string EventQueueDatabasesSetting = "Reignite.Counters.EventQueueDatabases";
+        public const string EventQueueIntervalSetting = "Reignite.Counters.EventQueueIntervalSeconds";
 
         public bool Enabled { get; set; } = true;
 
         public TimeSpan Interval { get; set; } = TimeSpan.FromSeconds(10);
 
         public IReadOnlyList<string> EventQueueDatabases { get; set; } = new[] { "core", "master", "web" };
+
+        /// <summary>The event-queue probe queries SQL, so it runs on its own slower timer.</summary>
+        public TimeSpan EventQueueInterval { get; set; } = TimeSpan.FromSeconds(60);
 
         public static CountersSettings FromSitecore() => Parse(name => global::Sitecore.Configuration.Settings.GetSetting(name));
 
@@ -36,6 +40,12 @@ namespace Reignite.Sitecore.Counters.Configuration
             if (int.TryParse(get(IntervalSetting), out var seconds) && seconds >= 1)
             {
                 settings.Interval = TimeSpan.FromSeconds(seconds);
+            }
+
+            // Floor of 10 s: it is a SQL query against a database every CD shares.
+            if (int.TryParse(get(EventQueueIntervalSetting), out var queueSeconds) && queueSeconds >= 10)
+            {
+                settings.EventQueueInterval = TimeSpan.FromSeconds(queueSeconds);
             }
 
             var databases = get(EventQueueDatabasesSetting);

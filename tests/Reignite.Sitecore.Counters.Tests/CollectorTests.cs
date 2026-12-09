@@ -36,7 +36,7 @@ namespace Reignite.Sitecore.Counters.Tests
             collector.Tick();
 
             Assert.Equal(3, sink.Writes.Count);
-            Assert.Single(_log.Warnings.Where(w => w.Contains("'broken'")));
+            Assert.Single(_log.Warnings, w => w.Contains("'broken'"));
         }
 
         [Fact]
@@ -79,8 +79,11 @@ namespace Reignite.Sitecore.Counters.Tests
         public void Disabled_by_setting_starts_nothing_and_says_why()
         {
             var built = false;
-            var collector = Hooks.StartCollector.Start(new CountersSettings { Enabled = false }, _ => { built = true; return Array.Empty<IProbe>(); });
-            Assert.Null(collector);
+            var collectors = Hooks.StartCollector.Start(
+                new CountersSettings { Enabled = false },
+                _ => { built = true; return Array.Empty<IProbe>(); },
+                _ => { built = true; return Array.Empty<IProbe>(); });
+            Assert.Empty(collectors);
             Assert.False(built);
             Assert.Contains(_log.Infos, i => i.Contains(CountersSettings.EnabledSetting));
         }

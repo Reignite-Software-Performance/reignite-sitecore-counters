@@ -25,8 +25,6 @@ namespace Reignite.Sitecore.Counters.Tests
             reader.Values[SitecoreCounterKeys.CacheHits] = 1000;
             reader.Values[SitecoreCounterKeys.CacheMisses] = 1000;
             reader.Values[SitecoreCounterKeys.HtmlCacheHits] = 0;
-            reader.Values[SitecoreCounterKeys.RenderingControlsRendered] = 0;
-            reader.Values[SitecoreCounterKeys.RenderingControlsRenderedFromCache] = 0;
             var probe = new SitecoreCountersProbe(reader);
             var sink = new CapturingSink();
 
@@ -37,14 +35,12 @@ namespace Reignite.Sitecore.Counters.Tests
             sink.Clear();
             reader.Add(SitecoreCounterKeys.CacheHits, 90);
             reader.Add(SitecoreCounterKeys.CacheMisses, 10);
-            reader.Add(SitecoreCounterKeys.RenderingControlsRendered, 20);
-            reader.Add(SitecoreCounterKeys.RenderingControlsRenderedFromCache, 5);
             probe.Collect(sink);
 
             Assert.Equal(90, sink.Last(CounterNames.Cache.HitsCount));
             Assert.Equal(10, sink.Last(CounterNames.Cache.MissesCount));
             Assert.Equal(90, sink.Last(CounterNames.Cache.HitRate));
-            Assert.Equal(25, sink.Last(CounterNames.Rendering.CacheHitRate));
+            Assert.False(sink.Has(CounterNames.Rendering.CacheHitRate)); // from Statistics, not PresentationCount
             Assert.False(sink.Has(CounterNames.Cache.HtmlHitRate));
         }
 
@@ -77,18 +73,68 @@ namespace Reignite.Sitecore.Counters.Tests
         }
 
         [Fact]
-        public void Request_ms_is_the_mean_of_this_ticks_requests()
+        public void Requests_count_and_mean_time_are_this_ticks()
         {
             var source = new FakeRenderingStatisticsSource { RequestCount = 10, RequestTimeMs = 1000 };
             var probe = new RenderingStatisticsProbe(source);
             var sink = new CapturingSink();
             probe.Collect(sink);
             Assert.False(sink.Has(CounterNames.Rendering.RequestMs));
+            Assert.False(sink.Has(CounterNames.Rendering.RequestsCount));
 
             source.RequestCount = 14;
             source.RequestTimeMs = 1200;
             probe.Collect(sink);
+            Assert.Equal(4, sink.Last(CounterNames.Rendering.RequestsCount));
             Assert.Equal(50, sink.Last(CounterNames.Rendering.RequestMs));
+
+            sink.Clear();
+            probe.Collect(sink); // idle tick: a count of 0, no mean
+            Assert.Equal(0, sink.Last(CounterNames.Rendering.RequestsCount));
+            Assert.False(sink.Has(CounterNames.Rendering.RequestMs));
+        }
+
+        [Fact]
+        public void Renderings_count_cache_rate_and_slowest_come_from_per_rendering_deltas()
+        {
+            // The MVC case: PresentationCount stays 0 there, Statistics does not.
+            var source = new FakeRenderingStatisticsSource();
+            source.Render("site|Header", 100, 90, 1000);
+            source.Render("site|Search", 10, 0, 5000);
+            var probe = new RenderingStatisticsProbe(source);
+            var sink = new CapturingSink();
+            probe.Collect(sink); // baseline: lifetime totals are not this tick
+            Assert.False(sink.Has(CounterNames.Rendering.RenderingsCount));
+
+            source.Render("site|Header", 10, 8, 50);   // 5 ms each
+            source.Render("site|Search", 2, 0, 1600);  // 800 ms each this tick
+            source.Render("site|Footer", 8, 2, 16);    // new rendering: its whole count is this tick
+            probe.Collect(sink);
+
+            Assert.Equal(20, sink.Last(CounterNames.Rendering.RenderingsCount));
+            Assert.Equal(50, sink.Last(CounterNames.Rendering.CacheHitRate));
+            Assert.Equal(800, sink.Last(CounterNames.Rendering.SlowestMs));
+        }
+
+        [Fact]
+        public void A_statistics_clear_is_a_reset_not_a_negative_delta()
+        {
+            var source = new FakeRenderingStatisticsSource();
+            source.Render("site|Header", 100, 0, 1000);
+            var probe = new RenderingStatisticsProbe(source);
+            var sink = new CapturingSink();
+            probe.Collect(sink);
+            source.Render("site|Other", 1, 0, 1);
+            probe.Collect(sink);
+
+            source.Renderings.Clear(); // Statistics.CleanupRenderingStatisticsInterval
+            source.Render("site|Header", 3, 3, 30);
+            source.Render("site|Other", 1, 0, 1);
+            sink.Clear();
+            probe.Collect(sink);
+
+            Assert.Equal(3, sink.Last(CounterNames.Rendering.RenderingsCount));
+            Assert.Equal(100, sink.Last(CounterNames.Rendering.CacheHitRate));
         }
 
         [Fact]

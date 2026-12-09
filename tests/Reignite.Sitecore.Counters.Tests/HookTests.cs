@@ -4,23 +4,35 @@ using System.IO;
 using System.Net;
 using System.Net.Http;
 using System.Security.Cryptography.X509Certificates;
+using System.Threading.Tasks;
 using HttpWebAdapters;
 using Reignite.Sitecore.Counters.Collection;
 using Reignite.Sitecore.Counters.Hooks;
 using Reignite.Sitecore.Counters.Probes;
+using Reignite.Sitecore.Counters.Tests.Infrastructure;
 using Xunit;
 
 namespace Reignite.Sitecore.Counters.Tests
 {
     [Collection(TimingsCollection.Name)]
-    public class HookTests
+    public sealed class HookTests : IDisposable
     {
+        private readonly CapturingLog _log = new CapturingLog();
+        private readonly ILogWriter _original = CountersLog.Writer;
+
         public HookTests()
         {
             Timings.Publishing.Drain();
             Timings.Indexing.Drain();
+            Timings.Rebuild.Drain();
             Timings.SearchQuery.Drain();
             Timings.XConnectRequest.Drain();
+            CountersLog.Writer = _log;
+        }
+
+        public void Dispose()
+        {
+            CountersLog.Writer = _original;
         }
 
         [Fact]
@@ -39,12 +51,39 @@ namespace Reignite.Sitecore.Counters.Tests
         }
 
         [Fact]
-        public void Indexing_is_timed_per_index()
+        public void Publishing_Service_begin_with_a_publisher_list_is_not_correlated()
         {
-            IndexingEventHandler.Begin("sitecore_web_index");
-            IndexingEventHandler.End("sitecore_master_index"); // no begin: ignored
-            IndexingEventHandler.End("sitecore_web_index");
+            // SPS raises publish:begin with a List<Publisher> and publish:end with a new Publisher.
+            var list = new List<object> { new object() };
+            PublishingEventHandler.Begin(list);
+            PublishingEventHandler.End(list, failed: false);
+            PublishingEventHandler.End(new object(), failed: false);
+
+            var snapshot = Timings.Publishing.Drain();
+            Assert.Equal(0, snapshot.Count);
+            Assert.Null(snapshot.MeanMs);
+        }
+
+        [Fact]
+        public void Handler_exceptions_never_reach_Sitecore()
+        {
+            // Event.ExtractParameter on bare EventArgs throws inside Sitecore; the guard must swallow it.
+            var handler = new PublishingEventHandler();
+            handler.OnPublishEnd(this, EventArgs.Empty);
+            new IndexingEventHandler().OnIndexingEnd(this, EventArgs.Empty);
+        }
+
+        [Fact]
+        public void Indexing_is_timed_per_index_and_rebuilds_separately()
+        {
+            IndexingEventHandler.Begin("sitecore_web_index", fullRebuild: true);
+            IndexingEventHandler.Begin("sitecore_web_index", fullRebuild: false); // update during a rebuild
+            IndexingEventHandler.End("sitecore_master_index", fullRebuild: false); // no begin: ignored
+            IndexingEventHandler.End("sitecore_web_index", fullRebuild: false);
+            IndexingEventHandler.End("sitecore_web_index", fullRebuild: true);
+
             Assert.Equal(1, Timings.Indexing.Drain().Count);
+            Assert.Equal(1, Timings.Rebuild.Drain().Count);
         }
 
         [Theory]
@@ -73,28 +112,46 @@ namespace Reignite.Sitecore.Counters.Tests
         }
 
         [Fact]
-        public void Solr_factory_uses_basic_auth_when_configured()
+        public void Solr_factory_uses_basic_auth_or_wraps_a_configured_factory()
         {
             Assert.IsType<HttpWebRequestFactory>(new SolrTimingRequestFactory().Inner);
             Assert.IsType<BasicAuthHttpWebRequestFactory>(new SolrTimingRequestFactory { Username = "u", Password = "p" }.Inner);
+            Assert.IsType<FakeFactory>(new SolrTimingRequestFactory { InnerFactoryType = typeof(FakeFactory).AssemblyQualifiedName }.Inner);
         }
 
         [Fact]
-        public void XConnect_calls_are_timed_and_non_success_counted_as_errors()
+        public async Task XConnect_calls_are_timed_from_PreHandle_and_server_errors_counted()
         {
             var handler = new XConnectTimingHandler();
             Assert.True(HookState.Current.XConnectTimingInstalled);
-            handler.PostHandle(new HttpResponseMessage(HttpStatusCode.OK), TimeSpan.FromMilliseconds(20)).Wait();
-            handler.PostHandle(new HttpResponseMessage(HttpStatusCode.ServiceUnavailable), TimeSpan.FromMilliseconds(40)).Wait();
-            handler.PostHandle(null!, null).Wait();
+
+            foreach (var status in new[] { HttpStatusCode.OK, HttpStatusCode.NotFound, HttpStatusCode.ServiceUnavailable })
+            {
+                var request = new HttpRequestMessage(HttpMethod.Get, "https://xconnect/odata");
+                await handler.PreHandle(request);
+                // The duration Sitecore passes is ignored (it is mis-scaled on some hosts).
+                await handler.PostHandle(new HttpResponseMessage(status) { RequestMessage = request }, TimeSpan.FromDays(1));
+            }
+
+            await handler.PostHandle(null!, null);
+            await handler.PostHandle(new HttpResponseMessage(HttpStatusCode.OK), null); // no PreHandle: ignored
 
             var snapshot = Timings.XConnectRequest.Drain();
-            Assert.Equal(2, snapshot.Count);
-            Assert.Equal(2, snapshot.Failures);
-            Assert.Equal(30, snapshot.MeanMs);
+            Assert.Equal(3, snapshot.Count);
+            Assert.Equal(1, snapshot.Failures);
+            Assert.True(snapshot.MeanMs < 1000);
         }
 
-        private sealed class FakeFactory : IHttpWebRequestFactory
+        [Theory]
+        [InlineData(HttpStatusCode.NotFound, false)]
+        [InlineData(HttpStatusCode.Conflict, false)]
+        [InlineData(HttpStatusCode.RequestTimeout, true)]
+        [InlineData((HttpStatusCode)429, true)]
+        [InlineData(HttpStatusCode.InternalServerError, true)]
+        public void XConnect_errors_are_server_side_failures(HttpStatusCode status, bool error) =>
+            Assert.Equal(error, XConnectTimingHandler.IsError(status));
+
+        public sealed class FakeFactory : IHttpWebRequestFactory
         {
             public bool Throw { get; set; }
 

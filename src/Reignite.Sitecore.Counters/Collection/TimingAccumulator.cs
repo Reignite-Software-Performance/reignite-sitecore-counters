@@ -1,36 +1,53 @@
-using System.Threading;
-
 namespace Reignite.Sitecore.Counters.Collection
 {
     /// <summary>
-    /// Thread-safe sum, count and failure count of timings recorded between two collection ticks.
-    /// Written from request / event threads, drained by the collector.
+    /// Sum, count and failure count of timings recorded between two collection ticks. Written from
+    /// request / event threads, drained by the collector.
     /// </summary>
+    /// <remarks>
+    /// A lock, not three Interlocked fields: separate atomics let a Record straddle a Drain, so a tick
+    /// could report a count without its time (a mean of 0) and lose the time from the next. Contention
+    /// is negligible: one short critical section per publish, query or session stage.
+    /// </remarks>
     internal sealed class TimingAccumulator
     {
+        private readonly object _gate = new object();
         private long _count;
         private long _failures;
-        private long _sumMicros;
+        private double _totalMs;
 
         public void Record(double elapsedMs, bool failed = false)
         {
-            Interlocked.Increment(ref _count);
-            Interlocked.Add(ref _sumMicros, (long)(elapsedMs * 1000d));
-            if (failed)
+            lock (_gate)
             {
-                Interlocked.Increment(ref _failures);
+                _count++;
+                _totalMs += elapsedMs;
+                if (failed)
+                {
+                    _failures++;
+                }
             }
         }
 
-        public void RecordFailureOnly() => Interlocked.Increment(ref _failures);
+        public void RecordFailureOnly()
+        {
+            lock (_gate)
+            {
+                _failures++;
+            }
+        }
 
         /// <summary>Takes this tick's totals and resets them.</summary>
         public TimingSnapshot Drain()
         {
-            var count = Interlocked.Exchange(ref _count, 0);
-            var failures = Interlocked.Exchange(ref _failures, 0);
-            var sum = Interlocked.Exchange(ref _sumMicros, 0);
-            return new TimingSnapshot(count, failures, sum / 1000d);
+            lock (_gate)
+            {
+                var snapshot = new TimingSnapshot(_count, _failures, _totalMs);
+                _count = 0;
+                _failures = 0;
+                _totalMs = 0;
+                return snapshot;
+            }
         }
     }
 

@@ -11,15 +11,15 @@ namespace Reignite.Sitecore.Counters.Hooks
 {
     /// <summary>
     /// Times Solr queries (requests to a <c>/select</c> handler) by standing in for SolrNet's request
-    /// factory. OPT-IN (Sitecore 9.3+, SolrNet 1.0.x): enable the package's
-    /// <c>Reignite.Sitecore.Counters.Solr.config.disabled</c> patch, which sets
-    /// <c>contentSearch/indexConfigurations/solrHttpWebRequestFactory</c>.
+    /// factory. Installed by this package's config patch, which sets
+    /// <c>contentSearch/indexConfigurations/solrHttpWebRequestFactory</c> (Sitecore 9.3+, SolrNet 1.0.x).
     /// </summary>
     /// <remarks>
-    /// Configuring that factory REPLACES Sitecore's built-in one, including its basic-auth handling
-    /// for a <c>user:password@</c> Solr address. Set <see cref="Username"/> and <see cref="Password"/>
-    /// on this factory in the patch when Solr needs basic auth. Sitecore 9.0 - 9.2 use SolrNet 0.4,
-    /// whose adapters differ; there this type fails to load and Sitecore logs it - do not enable it.
+    /// Setting that factory REPLACES the one Sitecore would otherwise use, including its basic-auth
+    /// handling for a <c>user:password@</c> Solr address. So: set <see cref="Username"/> /
+    /// <see cref="Password"/> for basic auth, or <see cref="InnerFactoryType"/> to wrap a factory the
+    /// site already configures. Sitecore 9.0 - 9.2 use SolrNet 0.4, whose adapters differ; there this
+    /// type fails to load and Sitecore logs it - do not install this package on those versions.
     /// </remarks>
     public sealed class SolrTimingRequestFactory : IHttpWebRequestFactory
     {
@@ -33,12 +33,30 @@ namespace Reignite.Sitecore.Counters.Hooks
         /// <summary>Optional Solr basic-auth password (set from the config patch).</summary>
         public string? Password { get; set; }
 
+        /// <summary>
+        /// Optional assembly-qualified type name of an <see cref="IHttpWebRequestFactory"/> to wrap -
+        /// the factory the site configured before this package replaced it. Needs a parameterless
+        /// constructor.
+        /// </summary>
+        public string? InnerFactoryType { get; set; }
+
         internal IHttpWebRequestFactory Inner
         {
-            get => _inner ??= string.IsNullOrEmpty(Username)
+            get => _inner ??= CreateInner();
+            set => _inner = value;
+        }
+
+        private IHttpWebRequestFactory CreateInner()
+        {
+            if (!string.IsNullOrEmpty(InnerFactoryType))
+            {
+                var type = Type.GetType(InnerFactoryType, throwOnError: true)!;
+                return (IHttpWebRequestFactory)Activator.CreateInstance(type);
+            }
+
+            return string.IsNullOrEmpty(Username)
                 ? new HttpWebRequestFactory()
                 : (IHttpWebRequestFactory)new BasicAuthHttpWebRequestFactory(Username, Password);
-            set => _inner = value;
         }
 
         public IHttpWebRequest Create(Uri url)
