@@ -1,0 +1,44 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFrameworks>net8.0;net10.0</TargetFrameworks>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <RootNamespace>Reignite.Sitecore.Counters.RenderingHost</RootNamespace>
+    <IsPackable>true</IsPackable>
+    <PackageId>Reignite.Sitecore.Counters.RenderingHost</PackageId>
+    <Description>Performance counters for Sitecore ASP.NET Core rendering hosts (headless XP/XM and XM Cloud): Layout Service and Experience Edge latency, errors and throttling, and page render time split from layout fetch time. Published as EventCounters and a Meter named Reignite.Sitecore.</Description>
+    <PackageTags>sitecore;headless;xmcloud;rendering-host;performance;eventcounters;metrics;telemetry</PackageTags>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!--
+      A NORMAL dependency at the floor version, not PrivateAssets=all. Unlike the .NET Framework
+      package (whose Sitecore references are supplied by the CM/CD install itself), this assembly
+      binds to SDK types at runtime and a rendering host always references the SDK anyway, so the
+      dependency only states the truth: ">= 0.1.4". NuGet resolves the highest requested version,
+      so a host already on 0.1.4 or later is not upgraded by installing this package; a host on an
+      older 0.0.x/0.1.x SDK is lifted to 0.1.4, which is the oldest SDK whose
+      SitecoreLayoutClientOptions.HandlerRegistry shape this package is compiled against (pre-1.0,
+      so older shapes are not guaranteed). Hiding the dependency would instead let such a host
+      install the package and fail with MissingMethodException at startup.
+    -->
+    <PackageReference Include="Sitecore.AspNetCore.SDK.LayoutService.Client" Version="$(SitecoreAspNetCoreSdkVersion)" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Compile Include="..\Shared\*.cs" LinkBase="Shared" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="Reignite.Sitecore.Counters.RenderingHost.Tests" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Include="..\..\build\Reignite.Sitecore.Counters.RenderingHost.targets" Pack="true" PackagePath="build\Reignite.Sitecore.Counters.RenderingHost.targets;buildTransitive\Reignite.Sitecore.Counters.RenderingHost.targets" Visible="false" />
+  </ItemGroup>
+
+</Project>
