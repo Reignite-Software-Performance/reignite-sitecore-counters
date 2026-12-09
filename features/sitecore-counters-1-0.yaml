@@ -1,0 +1,13 @@
+id: sitecore-counters-1-0
+project: reignite-sitecore-counters
+title: Sitecore counters 1.0 — netfx CM/CD package and ASP.NET Core rendering-host package
+description: 'Build Reignite.Sitecore.Counters (net462, compiled against Sitecore.Kernel 9.0.180604 with PrivateAssets=all, runs on XP/XM 9.0–10.4) and Reignite.Sitecore.Counters.RenderingHost (net8.0;net10.0) per docs/DESIGN.md. EventSource/Meter "Reignite.Sitecore", kebab-case area-prefixed counters (cache-, data-, rendering-, pipeline-, jobs-, publishing-, eventqueue-, events-, search-, xconnect-, session-, logging-; layout-, edge-, page-). Modelled on reignite-optimizely-configured-commerce-counters: CounterNames single source of truth + naming/coverage tests, Reignite Source-Available License with build-time notice, ci.yml with net48 leg, tag-gated OIDC publish.yml. Stable versions only. Publish needs operator go.'
+prompt: 'Implement docs/DESIGN.md sections 2–4 in reignite-sitecore-counters. netfx: config patch (App_Config/Include/zzz.Reignite) adds an initialize processor that starts a timer-driven collector reading Sitecore.Diagnostics.PerformanceCounters.*Count .Value deltas, CacheManager.GetAllCaches(), Statistics.RenderingStatistics/RequestCount/RequestTime, JobManager.GetJobs via reflection, EventQueue backlog via EQStamp_<InstanceName>; publish:* and indexing:* event handlers; opt-in solrHttpWebRequestFactory decorator and xConnect ISendRequestHandler (10.2+); IHttpModule for session timing. Emit raw WriteEventCore metric events. Isolate Sitecore access behind interfaces so tests run without Sitecore. RenderingHost: IPostConfigureOptions wrapping SitecoreLayoutClientOptions.HandlerRegistry, System.Net.Http meter listener filtered by Edge host, IStartupFilter page timing; EventCounters + Meter. Tests: naming convention, registry coverage, decorator forwarding, stub Layout Service/Edge integration.'
+dependsOn: []
+goalId: sitecore-performance-counters-reignite-sitecore-nuget-packag
+created: '2026-12-09T15:56:25.942Z'
+action: code
+cost:
+  estimatedLines: 3200
+  estimatedTokens: 87333
+  estimatedCost: 1.31
