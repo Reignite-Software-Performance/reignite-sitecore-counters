@@ -42,7 +42,7 @@ namespace Reignite.Sitecore.Counters.Tests
         public void Source_and_meter_names_are_the_published_contract()
         {
             Assert.Equal("Reignite.Sitecore", CounterNames.EventSourceName);
-            Assert.Equal(CounterNames.EventSourceName, CounterNames.MeterName);
+            Assert.Equal("Reignite.Sitecore.RenderingHost", CounterNames.MeterName);
         }
 
         [Fact]
