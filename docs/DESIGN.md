@@ -106,7 +106,7 @@ All rows [V].
 | Package | Target framework | Hosts | Depends on Sitecore? |
 |---|---|---|---|
 | `Reignite.Sitecore.Counters` | net462 (runs on 4.6.2 to 4.8.1) | CM, CD, Processing, Reporting on 9.0 to 10.4 | Compile-only (`PrivateAssets=all`) |
-| `Reignite.Sitecore.Counters.RenderingHost` | net8.0;net10.0 | ASP.NET Core rendering host, including XM Cloud headless | Compile-only, against `Sitecore.AspNetCore.SDK.LayoutService.Client` 0.1.x |
+| `Reignite.Sitecore.Counters.RenderingHost` | net8.0;net10.0 | ASP.NET Core rendering host, including XM Cloud headless | A normal dependency on `Sitecore.AspNetCore.SDK.LayoutService.Client` >= 0.1.4, so a host on an older SDK cannot install it and fail at runtime |
 | `.RenderingHost.Legacy` (SDK 20/21, net6.0) | — | Deferred until a customer needs it | — |
 | `.Identity` | — | Deferred | — |
 
@@ -114,7 +114,7 @@ All rows [V].
 
 - **EventSource / Meter name:** `Reignite.Sitecore`. Both packages use it; they run in different processes.
 - **net462:** raw `WriteEventCore` metric events, one per counter per tick, carrying name and value, the same as the Optimizely V11 bridge.
-- **net8/net10:** EventCounters plus a Meter, as in Optimizely V12/V13.
+- **net8/net10:** EventCounters (`Reignite.Sitecore`) plus a Meter (`Reignite.Sitecore.RenderingHost`). Unlike Optimizely V12/V13 the two names differ, so one subscription never collects a counter twice.
 - **Units:**
   - `-count` is the delta since the previous tick.
   - `-ms` is a mean over the tick, or a max where noted.
@@ -129,14 +129,14 @@ All rows [V].
 | | `cache-data-hit-rate`, `cache-html-hit-rate`, `cache-path-hit-rate`, `cache-registry-hit-rate` | CachingCount per type |
 | | `cache-size-bytes`, `cache-full-count` (caches at ≥ 95 % of MaxSize) | GetAllCaches() |
 | `data-` | `data-items-accessed-count`, `data-physical-reads-count`, `data-physical-writes-count`, `data-client-reads-count` | DataCount |
-| `rendering-` | `rendering-pages-generated-count`, `rendering-renderings-count`, `rendering-cache-hit-rate`, `rendering-request-ms`, `rendering-slowest-ms` (max avg over renderings) | PresentationCount and Statistics |
+| `rendering-` | `rendering-requests-count`, `rendering-request-ms`, `rendering-renderings-count`, `rendering-cache-hit-rate`, `rendering-slowest-ms` (slowest per-rendering average this tick) | `Statistics` (request timing, and per-rendering data fed by WebForms and the MVC `renderRendering` pipeline). Not `PresentationCount`, which only WebForms increments, so it reads 0 on MVC |
 | `pipeline-` | `pipeline-executed-count`, `pipeline-aborted-count`, `pipeline-processors-count` | JobsCount |
 | `jobs-` | `jobs-executed-count`, `jobs-running-count`, `jobs-queued-count` | JobsCount and JobManager (reflection) |
 | `publishing-` | `publishing-duration-ms`, `publishing-completed-count`, `publishing-failed-count`, `publishing-items-queued-count` | publish:* events and JobsCount |
 | `eventqueue-` | `eventqueue-backlog-count`, `eventqueue-lag-ms` | IEventQueue and the EQStamp property |
 | `events-` | `events-raised-count` | SystemCount |
-| `search-` | `search-query-ms`, `search-query-count`, `search-query-errors-count`, `search-indexing-ms`, `search-indexes-rebuilding-count` | Solr factory decorator, indexing:* events and IndexCustodian |
-| `xconnect-` | `xconnect-request-ms`, `xconnect-request-count`, `xconnect-request-errors-count` | ISendRequestHandler (10.2+, opt-in) |
+| `search-` | `search-query-ms`, `search-query-count`, `search-query-errors-count`, `search-indexing-ms`, `search-rebuild-ms`, `search-indexes-rebuilding-count` | Solr factory decorator (`Reignite.Sitecore.Counters.Solr` package), `indexing:*` events keyed by (index, full rebuild), and IndexCustodian |
+| `xconnect-` | `xconnect-request-ms`, `xconnect-request-count`, `xconnect-request-errors-count` | ISendRequestHandler (10.2+, `Reignite.Sitecore.Counters.XConnect` package) |
 | `session-` | `session-acquire-ms`, `session-release-ms` | IHttpModule |
 | `logging-` | `logging-errors-count`, `logging-warnings-count` | SystemCount |
 
