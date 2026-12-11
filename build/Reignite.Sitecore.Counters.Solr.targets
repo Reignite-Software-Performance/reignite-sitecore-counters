@@ -1,0 +1,19 @@
+<Project>
+  <Target Name="ReigniteSitecoreCountersLicenseNotice_Reignite_Sitecore_Counters_Solr" BeforeTargets="CoreCompile"
+          Condition="'$(ReigniteCountersLicenseNoticeShown)' != 'true'">
+    <PropertyGroup>
+      <ReigniteCountersLicenseNoticeShown>true</ReigniteCountersLicenseNoticeShown>
+    </PropertyGroup>
+    <Message Importance="High"
+             Text="Reignite.Sitecore.Counters.Solr: free for development, testing, staging and evaluation. PRODUCTION USE REQUIRES AN ACTIVE REIGNITE PLAN: https://reigniteperformance.com. See LICENSE in the package for the full terms." />
+  </Target>
+
+  <!-- The config patch, as a linked Content item for PackageReference projects (see Reignite.Sitecore.Counters.targets). -->
+  <PropertyGroup>
+    <_ReigniteSitecoreCountersSolrPatch>App_Config\Include\zzz.Reignite\Reignite.Sitecore.Counters.Solr.config</_ReigniteSitecoreCountersSolrPatch>
+  </PropertyGroup>
+  <ItemGroup Condition="'$(ReigniteSitecoreCountersSkipConfigPatch)' != 'true' And !Exists('$(MSBuildProjectDirectory)\$(_ReigniteSitecoreCountersSolrPatch)')">
+    <Content Include="$(MSBuildThisFileDirectory)..\content\$(_ReigniteSitecoreCountersSolrPatch)"
+             Link="$(_ReigniteSitecoreCountersSolrPatch)" Visible="false" />
+  </ItemGroup>
+</Project>

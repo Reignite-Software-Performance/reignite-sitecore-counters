@@ -1,0 +1,115 @@
+name: Publish to NuGet
+
+# Trusted publishing: no long-lived API key exists anywhere. The NuGet/login step exchanges a
+# GitHub OIDC token for a short-lived key scoped to the policy configured on nuget.org, which
+# names THIS repository, THIS file (publish.yml) and the environment below. Change any of the
+# three and the exchange fails.
+#
+# THIS WORKFLOW IS OWNER-TRIGGERED ONLY. It never runs on a pull request or a branch push:
+#   * a pushed tag v* (the owner pushes the tag), or
+#   * a manual dispatch; with `push` unchecked it builds, tests and packs but pushes NOTHING.
+# There is no required-reviewer gate on the `nuget` environment (no paid GitHub plan): pushing
+# the v* tag IS the gate, and a tag run publishes immediately. Dry-run first (push unchecked).
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      push:
+        description: 'Push to nuget.org (unchecked = build, pack and verify only)'
+        type: boolean
+        default: false
+
+permissions:
+  id-token: write   # required for the OIDC token exchange
+  contents: read
+
+env:
+  # A missing package fails the run BEFORE anything is pushed.
+  EXPECTED_PACKAGES: Reignite.Sitecore.Counters Reignite.Sitecore.Counters.Solr Reignite.Sitecore.Counters.XConnect Reignite.Sitecore.Counters.RenderingHost
+
+jobs:
+  publish:
+    runs-on: windows-latest
+    environment: nuget        # must equal the Environment on the nuget.org policy
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0      # needed to prove the tagged commit is on main
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: |
+            8.0.x
+            10.0.x
+
+      - name: Tag must match the package version and be on main
+        if: startsWith(github.ref, 'refs/tags/v')
+        shell: bash
+        run: |
+          set -euo pipefail
+          tag="${GITHUB_REF_NAME#v}"
+          version=$(sed -n 's:.*<Version>\(.*\)</Version>.*:\1:p' Directory.Build.props | head -1)
+          if [ "$tag" != "$version" ]; then
+            echo "::error::tag v$tag does not match Directory.Build.props Version $version"
+            exit 1
+          fi
+          if ! git merge-base --is-ancestor "$GITHUB_SHA" origin/main; then
+            echo "::error::tagged commit is not reachable from main"
+            exit 1
+          fi
+
+      - name: Restore
+        run: dotnet restore Reignite.Sitecore.Counters.slnx
+
+      - name: Test
+        run: dotnet test Reignite.Sitecore.Counters.slnx -c Release --no-restore
+
+      - name: Pack
+        run: |
+          dotnet pack src/Reignite.Sitecore.Counters -c Release -o ./nupkg
+          dotnet pack src/Reignite.Sitecore.Counters.Solr -c Release -o ./nupkg
+          dotnet pack src/Reignite.Sitecore.Counters.XConnect -c Release -o ./nupkg
+          dotnet pack src/Reignite.Sitecore.Counters.RenderingHost -c Release -o ./nupkg
+
+      - name: Verify the expected packages were produced
+        shell: bash
+        run: |
+          set -euo pipefail
+          shopt -s nullglob
+          files=(nupkg/*.nupkg)
+          echo "Packed ${#files[@]} file(s):"
+          printf '  %s\n' "${files[@]}"
+          for id in $EXPECTED_PACKAGES; do
+            match=("nupkg/${id}."[0-9]*.nupkg)
+            if [ ${#match[@]} -ne 1 ]; then
+              echo "::error::expected exactly one ${id} package, found ${#match[@]}"
+              exit 1
+            fi
+            echo "  ok: ${match[0]}"
+          done
+
+      - name: NuGet login (OIDC)
+        if: github.event_name == 'push' || inputs.push
+        id: login
+        uses: NuGet/login@v1
+        with:
+          user: ${{ vars.NUGET_USER }}   # nuget.org username; must equal the policy owner
+
+      - name: Push
+        if: github.event_name == 'push' || inputs.push
+        shell: bash
+        env:
+          NUGET_API_KEY: ${{ steps.login.outputs.NUGET_API_KEY }}
+        run: |
+          set -euo pipefail
+          shopt -s nullglob
+          for id in $EXPECTED_PACKAGES; do
+            match=("nupkg/${id}."[0-9]*.nupkg)
+            echo "Pushing ${match[0]}"
+            dotnet nuget push "${match[0]}" \
+              --api-key "$NUGET_API_KEY" \
+              --source https://api.nuget.org/v3/index.json \
+              --skip-duplicate
+          done
