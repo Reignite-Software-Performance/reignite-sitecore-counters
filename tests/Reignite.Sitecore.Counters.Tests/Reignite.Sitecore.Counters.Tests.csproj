@@ -1,0 +1,48 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net48</TargetFramework>
+    <IsPackable>false</IsPackable>
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\Reignite.Sitecore.Counters\Reignite.Sitecore.Counters.csproj" />
+    <ProjectReference Include="..\..\src\Reignite.Sitecore.Counters.Solr\Reignite.Sitecore.Counters.Solr.csproj" />
+    <ProjectReference Include="..\..\src\Reignite.Sitecore.Counters.XConnect\Reignite.Sitecore.Counters.XConnect.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.11.1" />
+    <PackageReference Include="xunit" Version="2.9.2" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="2.8.2" PrivateAssets="all" />
+    <PackageReference Include="Mono.Cecil" Version="0.11.6" />
+    <!-- The hooks' own dependencies, so the tests can construct them. -->
+    <PackageReference Include="SolrNet.Core" Version="$(SolrNetFloorVersion)" />
+    <PackageReference Include="Sitecore.Xdb.Common.Web" Version="$(XdbCommonWebVersion)" />
+  </ItemGroup>
+
+  <!-- Real Sitecore assemblies for the binary-compatibility test, DOWNLOADED but never referenced
+       (PackageDownload adds nothing to the build). The test resolves every Sitecore member this
+       package calls against each version. -->
+  <ItemGroup>
+    <PackageDownload Include="Sitecore.Kernel.NoReferences" Version="[$(SitecoreFloorVersion)]" />
+    <PackageDownload Include="Sitecore.ContentSearch.NoReferences" Version="[$(SitecoreFloorVersion)]" />
+    <PackageDownload Include="Sitecore.Kernel" Version="[9.3.0];[10.0.0];[10.4.0]" />
+    <PackageDownload Include="Sitecore.ContentSearch" Version="[9.3.0];[10.0.0];[10.4.0]" />
+    <PackageDownload Include="Sitecore.Xdb.Common.Web" Version="[10.4.0]" />
+    <PackageDownload Include="SolrNet.Core" Version="[1.0.19]" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <AssemblyAttribute Include="System.Reflection.AssemblyMetadataAttribute">
+      <_Parameter1>NuGetPackageRoot</_Parameter1>
+      <_Parameter2>$(NuGetPackageRoot)</_Parameter2>
+    </AssemblyAttribute>
+    <AssemblyAttribute Include="System.Reflection.AssemblyMetadataAttribute">
+      <_Parameter1>SourceDirectory</_Parameter1>
+      <_Parameter2>$(MSBuildThisFileDirectory)..\..\src</_Parameter2>
+    </AssemblyAttribute>
+  </ItemGroup>
+
+</Project>

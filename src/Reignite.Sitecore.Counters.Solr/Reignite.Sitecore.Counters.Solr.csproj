@@ -1,0 +1,28 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- A separate package, not part of Reignite.Sitecore.Counters, so that sites without this
+       dependency never have a type in bin that cannot load (a type scanner calling GetTypes() on every
+       bin assembly would otherwise fail on them). -->
+  <PropertyGroup>
+    <TargetFramework>net462</TargetFramework>
+    <RootNamespace>Reignite.Sitecore.Counters.Hooks</RootNamespace>
+    <PackageId>Reignite.Sitecore.Counters.Solr</PackageId>
+    <Title>Reignite Sitecore Performance Counters - Solr timing</Title>
+    <Description>Opt-in Solr query timing for Reignite.Sitecore.Counters (Sitecore 9.3 - 10.4): search-query-ms, search-query-count, search-query-errors-count. Installing it enables it.</Description>
+    <PackageTags>reignite;performance;counters;sitecore;diagnostics;solr</PackageTags>
+    <IsPackable>true</IsPackable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Reignite.Sitecore.Counters\Reignite.Sitecore.Counters.csproj" PrivateAssets="none" />
+    <InternalsVisibleTo Include="Reignite.Sitecore.Counters.Tests" />
+    <None Include="..\..\build\Reignite.Sitecore.Counters.Solr.targets" Pack="true" PackagePath="build;buildTransitive" Visible="false" />
+    <None Include="content\**" Pack="true" PackagePath="content" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- SolrNet 1.0.x ships with Sitecore 9.3+ (9.0 - 9.2 use SolrNet 0.4, whose adapters differ). Not strong-named. -->
+    <PackageReference Include="SolrNet.Core" Version="$(SolrNetFloorVersion)" PrivateAssets="all" />
+  </ItemGroup>
+
+</Project>

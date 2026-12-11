@@ -1,0 +1,10 @@
+<Project>
+  <Target Name="ReigniteSitecoreCountersLicenseNotice_Reignite_Sitecore_Counters_XConnect" BeforeTargets="CoreCompile"
+          Condition="'$(ReigniteCountersLicenseNoticeShown)' != 'true'">
+    <PropertyGroup>
+      <ReigniteCountersLicenseNoticeShown>true</ReigniteCountersLicenseNoticeShown>
+    </PropertyGroup>
+    <Message Importance="High"
+             Text="Reignite.Sitecore.Counters.XConnect: free for development, testing, staging and evaluation. PRODUCTION USE REQUIRES AN ACTIVE REIGNITE PLAN: https://reigniteperformance.com. See LICENSE in the package for the full terms." />
+  </Target>
+</Project>
