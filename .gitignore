@@ -23,3 +23,7 @@ docs/help/.help-meta.json
 CODEMAP.json
 # CODEMAP impact metrics — appended per coding run, regenerable
 codemap-metrics.yaml
+
+# .NET-specific noise (auto-added by automaton)
+# Output of `dotnet publish` — never commit build artifacts
+publish/
