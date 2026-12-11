@@ -37,10 +37,10 @@ public sealed class CounterNamingTests
         Assert.Equal(CounterNames.RenderingHostCounters.Count, CounterNames.RenderingHostCounters.Distinct().Count());
 
     [Fact]
-    public void Source_and_meter_share_the_one_name()
+    public void Source_and_meter_names_differ_so_no_subscription_collects_both()
     {
         Assert.Equal("Reignite.Sitecore", CounterNames.EventSourceName);
-        Assert.Equal("Reignite.Sitecore", CounterNames.MeterName);
+        Assert.Equal("Reignite.Sitecore.RenderingHost", CounterNames.MeterName);
         Assert.Equal(CounterNames.EventSourceName, Telemetry.RenderingHostEventSource.Log.Name);
         Assert.Equal(CounterNames.MeterName, Telemetry.RenderingHostMeter.Instance.Meter.Name);
     }

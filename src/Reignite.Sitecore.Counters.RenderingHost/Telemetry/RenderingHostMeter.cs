@@ -4,8 +4,10 @@ using Reignite.Sitecore.Counters.Telemetry;
 namespace Reignite.Sitecore.Counters.RenderingHost.Telemetry;
 
 /// <summary>
-/// The TAGGED view of the same counters: a <see cref="Meter"/> named <c>Reignite.Sitecore</c> (the
-/// EventSource name, so one subscription - <c>.AddMeter("Reignite.Sitecore")</c> - covers both).
+/// The TAGGED view of the same counters: a <see cref="Meter"/> named
+/// <c>Reignite.Sitecore.RenderingHost</c> - collect it with
+/// <c>.AddMeter("Reignite.Sitecore.RenderingHost")</c>. The name differs from the EventSource
+/// (<c>Reignite.Sitecore</c>) so subscribing to one never also collects the other and doubles every value.
 /// </summary>
 /// <remarks>
 /// Instrument names are exactly the counter names, so a dashboard reads the same name from either
@@ -16,7 +18,7 @@ namespace Reignite.Sitecore.Counters.RenderingHost.Telemetry;
 /// </remarks>
 public sealed class RenderingHostMeter : IDisposable
 {
-    /// <summary>The meter name: the same string as the EventSource.</summary>
+    /// <summary>The meter name; distinct from the EventSource name (see the type remarks).</summary>
     public const string MeterName = CounterNames.MeterName;
 
     /// <summary>Tag: the Layout Service handler name (the <c>HandlerRegistry</c> key).</summary>

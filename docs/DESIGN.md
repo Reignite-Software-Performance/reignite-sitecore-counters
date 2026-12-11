@@ -114,7 +114,7 @@ All rows [V].
 
 - **EventSource / Meter name:** `Reignite.Sitecore`. Both packages use it; they run in different processes.
 - **net462:** raw `WriteEventCore` metric events, one per counter per tick, carrying name and value, the same as the Optimizely V11 bridge.
-- **net8/net10:** EventCounters plus a Meter, as in Optimizely V12/V13.
+- **net8/net10:** EventCounters (`Reignite.Sitecore`) plus a Meter (`Reignite.Sitecore.RenderingHost`). Unlike Optimizely V12/V13 the two names differ, so one subscription never collects a counter twice.
 - **Units:**
   - `-count` is the delta since the previous tick.
   - `-ms` is a mean over the tick, or a max where noted.

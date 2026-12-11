@@ -1,6 +1,6 @@
 # Reignite Sitecore Counters
 
-Performance counters for Sitecore, published as the **`Reignite.Sitecore`** EventSource (and, on .NET 8+, a Meter of the same name). Read them with any EventListener-based collector, `dotnet-counters`, or the Reignite profiler.
+Performance counters for Sitecore, published as the **`Reignite.Sitecore`** EventSource (and, in the rendering-host package, a Meter named `Reignite.Sitecore.RenderingHost`). Read them with any EventListener-based collector, `dotnet-counters`, or the Reignite profiler.
 
 | Package | Target | Runs in |
 |---|---|---|
@@ -69,6 +69,13 @@ or, with no code change, set `ASPNETCORE_HOSTINGSTARTUPASSEMBLIES=Reignite.Sitec
 | `layout-request-ms`, `layout-request-count`, `layout-request-errors-count` | every Layout Service / GraphQL layout request made through the SDK |
 | `edge-request-ms`, `edge-request-count`, `edge-throttled-count` | HTTP calls to Experience Edge (429 = throttled) |
 | `page-render-ms`, `page-layout-errors-count` | page time minus layout fetch time; pages whose layout came back with errors |
+
+Each counter is published two ways. **Collect one of them, not both**, or every value is counted twice:
+
+| Collector | Subscribe to |
+|---|---|
+| Reignite profiler, Application Insights 2.x, Datadog (EventCounters) | EventSource `Reignite.Sitecore` |
+| OpenTelemetry, Application Insights 3.x (adds percentiles and tags) | Meter `Reignite.Sitecore.RenderingHost`, e.g. `.WithMetrics(m => m.AddMeter("Reignite.Sitecore.RenderingHost"))` |
 
 Options (section `Reignite:Sitecore:Counters:RenderingHost` or the configure callback): `Enabled`, `EdgeHosts` (added to the defaults `edge-platform.sitecorecloud.io`, `edge.sitecorecloud.io`).
 

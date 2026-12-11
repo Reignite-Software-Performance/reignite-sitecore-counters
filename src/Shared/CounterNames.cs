@@ -22,8 +22,12 @@ namespace Reignite.Sitecore.Counters.Telemetry
         /// <summary>The EventSource name. Collectors match it exactly.</summary>
         public const string EventSourceName = "Reignite.Sitecore";
 
-        /// <summary>The Meter name: deliberately the same string as the EventSource.</summary>
-        public const string MeterName = EventSourceName;
+        /// <summary>
+        /// The rendering host's Meter name: deliberately NOT the EventSource name. Both carry the same
+        /// counters, and a tool that subscribes by name to either kind (dotnet-counters does) would
+        /// otherwise collect every value twice.
+        /// </summary>
+        public const string MeterName = EventSourceName + ".RenderingHost";
 
         public static class Cache
         {
