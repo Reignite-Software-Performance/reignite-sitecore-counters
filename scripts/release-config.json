@@ -1,0 +1,6 @@
+{
+  "_comment": "The ONE place release-drift tunables live. Read by scripts/release-drift.mjs and the weekly workflow.",
+  "maxAheadDays": 7,
+  "minimumVersion": "1.2.0",
+  "nugetFlatContainer": "https://api.nuget.org/v3-flatcontainer"
+}
