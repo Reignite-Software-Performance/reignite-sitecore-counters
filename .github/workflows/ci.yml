@@ -32,7 +32,7 @@ jobs:
       - name: Release script tests and packaging check
         shell: bash
         run: |
-          node --test scripts
+          node --test "scripts/**/*.test.mjs"
           node scripts/release.mjs check-packaging
 
       - name: Restore

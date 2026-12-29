@@ -70,7 +70,7 @@ jobs:
           node scripts/release.mjs publish-plan --tag "$tag"
 
       - name: Release script tests
-        run: node --test scripts
+        run: node --test "scripts/**/*.test.mjs"
 
       - name: Restore
         run: dotnet restore Reignite.Sitecore.Counters.slnx

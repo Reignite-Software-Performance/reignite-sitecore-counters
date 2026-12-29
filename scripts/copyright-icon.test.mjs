@@ -4,16 +4,16 @@ import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { checkCopyrightYears, checkPackageIcon, YEAR_CHECKED_FILES } from './release-lib.mjs';
 
-test('copyright years: only 2025-2027 passes; upstream attribution is ignored', () => {
-  const ok = Object.fromEntries(YEAR_CHECKED_FILES.map((f) => [f, 'Copyright (c) 2025-2027 Reignite\nCopyright 2010-2020 Upstream Holder']));
+test('copyright years: only 2019-2027 passes; upstream attribution is ignored', () => {
+  const ok = Object.fromEntries(YEAR_CHECKED_FILES.map((f) => [f, 'Copyright (c) 2019-2027 Reignite\nCopyright 2010-2020 Upstream Holder']));
   assert.deepEqual(checkCopyrightYears(ok), []);
-  for (const bad of ['Copyright (c) 2025-2026 Reignite', 'Copyright (c) Reignite', 'Copyright (c) 2024-2027 Reignite', 'Copyright (c) 2025-2027, 2028-2029 Reignite']) {
+  for (const bad of ['Copyright (c) 2019-2026 Reignite', 'Copyright (c) 2025-2027 Reignite', 'Copyright (c) Reignite', 'Copyright (c) 2024-2027 Reignite', 'Copyright (c) 2019-2027, 2028-2029 Reignite']) {
     assert.ok(checkCopyrightYears({ ...ok, LICENSE: bad }).length, bad);
   }
   assert.ok(checkCopyrightYears({ ...ok, NOTICE: null }).some((e) => /NOTICE: missing/.test(e)));
 });
 
-test('the real LICENSE/NOTICE/README/props carry 2025-2027 and the real icon is wired', async () => {
+test('the real LICENSE/NOTICE/README/props carry 2019-2027 and the real icon is wired', async () => {
   const root = path.resolve(import.meta.dirname, '..');
   const files = Object.fromEntries(await Promise.all(YEAR_CHECKED_FILES.map(async (f) => [f, await readFile(path.join(root, f), 'utf8')])));
   assert.deepEqual(checkCopyrightYears(files), []);

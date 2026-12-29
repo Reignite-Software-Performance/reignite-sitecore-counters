@@ -9,7 +9,7 @@ Performance counters for Sitecore, published as the **`Reignite.Sitecore`** Even
 
 Free for development, testing, staging and evaluation. **Production use requires an active Reignite plan** — see [LICENSE](LICENSE) and [NOTICE](NOTICE).
 
-Copyright (c) 2025-2027 Reignite Software Performance. All rights reserved.
+Copyright (c) 2019-2027 Reignite Software Performance. All rights reserved.
 
 ## Sitecore XP / XM (`Reignite.Sitecore.Counters`)
 
