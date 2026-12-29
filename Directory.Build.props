@@ -1,12 +1,13 @@
 <Project>
 
   <!-- Package metadata, shared by every package in this repository so it cannot drift
-       (the same arrangement as the Optimizely counters repositories). One Version for all. -->
+       (the same arrangement as the Optimizely counters repositories).
+       Version is NOT here: each packable csproj carries its own <Version> (plain SemVer, patch
+       independent per package) and that is the single source of truth for releases. -->
   <PropertyGroup>
     <Authors>Reignite Software Performance</Authors>
     <Company>Reignite Software Performance</Company>
-    <Copyright>Copyright (c) Reignite Software Performance. All rights reserved.</Copyright>
-    <Version>1.0.0</Version>
+    <Copyright>Copyright (c) 2019-2027 Reignite Software Performance. All rights reserved.</Copyright>
     <!-- Reignite Source-Available License: free for development/test/staging/evaluation,
          an active Reignite plan for production. A license FILE, not an SPDX expression. -->
     <PackageLicenseFile>LICENSE</PackageLicenseFile>
@@ -15,6 +16,16 @@
     <RepositoryUrl>https://github.com/Reignite-Software-Performance/reignite-sitecore-counters</RepositoryUrl>
     <RepositoryType>git</RepositoryType>
     <PackageReadmeFile>README.md</PackageReadmeFile>
+    <PackageIcon>icon.png</PackageIcon>
+    <PackageTags>reignite;sitecore;performance;counters</PackageTags>
+
+    <!-- Symbols + SourceLink (SourceLink.GitHub ships in the .NET SDK). Symbol packages (.snupkg) are
+         pushed alongside the .nupkg by dotnet nuget push. -->
+    <IncludeSymbols>true</IncludeSymbols>
+    <SymbolPackageFormat>snupkg</SymbolPackageFormat>
+    <PublishRepositoryUrl>true</PublishRepositoryUrl>
+    <EmbedUntrackedSources>true</EmbedUntrackedSources>
+    <DebugType>portable</DebugType>
     <LangVersion>latest</LangVersion>
     <Nullable>enable</Nullable>
     <TreatWarningsAsErrors>false</TreatWarningsAsErrors>
@@ -36,6 +47,7 @@
 
   <ItemGroup Condition="'$(IsPackable)' == 'true'">
     <None Include="$(MSBuildThisFileDirectory)README.md" Pack="true" PackagePath="\" Visible="false" />
+    <None Include="$(MSBuildThisFileDirectory)packaging/icon.png" Pack="true" PackagePath="\" Visible="false" />
     <None Include="$(MSBuildThisFileDirectory)LICENSE" Pack="true" PackagePath="\" Visible="false" />
     <None Include="$(MSBuildThisFileDirectory)NOTICE" Pack="true" PackagePath="\" Visible="false" />
   </ItemGroup>

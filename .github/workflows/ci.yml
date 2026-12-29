@@ -29,6 +29,12 @@ jobs:
             8.0.x
             10.0.x
 
+      - name: Release script tests and packaging check
+        shell: bash
+        run: |
+          node --test "scripts/**/*.test.mjs"
+          node scripts/release.mjs check-packaging
+
       - name: Restore
         run: dotnet restore Reignite.Sitecore.Counters.slnx
 

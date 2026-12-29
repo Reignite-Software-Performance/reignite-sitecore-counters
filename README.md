@@ -9,6 +9,8 @@ Performance counters for Sitecore, published as the **`Reignite.Sitecore`** Even
 
 Free for development, testing, staging and evaluation. **Production use requires an active Reignite plan** — see [LICENSE](LICENSE) and [NOTICE](NOTICE).
 
+Copyright (c) 2019-2027 Reignite Software Performance. All rights reserved.
+
 ## Sitecore XP / XM (`Reignite.Sitecore.Counters`)
 
 Install the package into the web project. It adds the config patch `App_Config/Include/zzz.Reignite/Reignite.Sitecore.Counters.config` (packages.config projects get it copied on install; PackageReference projects get it as a linked item that a publish writes out). Nothing else to change. It does not reference Sitecore at runtime beyond what your site already has.
@@ -84,3 +86,9 @@ Requires `Sitecore.AspNetCore.SDK.LayoutService.Client` 0.1.4 or later.
 ## Design
 
 [docs/DESIGN.md](docs/DESIGN.md) — what is measured, why, and how it was verified against the Sitecore assemblies of each version.
+
+## Releases
+
+Plain SemVer; each package's version lives in its csproj (`<Version>`) and is at 1.2.x or higher.
+Tags are `v<semver>` and publish only the packages at that version. See [CHANGELOG.md](CHANGELOG.md)
+and [docs/RELEASE.md](docs/RELEASE.md).

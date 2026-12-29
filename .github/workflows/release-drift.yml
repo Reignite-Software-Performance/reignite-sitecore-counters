@@ -1,0 +1,25 @@
+name: Release drift (weekly)
+
+# Claude-free, read-only. Compares each package's version on main with nuget.org and fails (red run)
+# when main has been ahead of nuget.org for longer than maxAheadDays, or is behind it.
+# The threshold lives in ONE place: scripts/release-config.json (maxAheadDays).
+# Publishes nothing and holds no publishing credential.
+
+on:
+  schedule:
+    - cron: '17 6 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  drift:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+      - name: Compare main with nuget.org
+        run: node scripts/release.mjs weekly

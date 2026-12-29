@@ -9,6 +9,8 @@
     <!-- Raw ETW metric events: .NET Framework has no EventCounter (see Telemetry/SitecoreEventSource.cs). -->
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
 
+    <Version>1.2.0</Version>
+
     <PackageId>Reignite.Sitecore.Counters</PackageId>
     <Title>Reignite Sitecore Performance Counters</Title>
     <Description>Performance counters for Sitecore XP / XM 9.0 - 10.4 (CM, CD, Processing, Reporting): caches, data reads, renderings, pipelines, jobs, publishing, event queue backlog, search indexing and session state, published as the Reignite.Sitecore EventSource.</Description>
