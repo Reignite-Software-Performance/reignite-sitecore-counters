@@ -84,3 +84,9 @@ Requires `Sitecore.AspNetCore.SDK.LayoutService.Client` 0.1.4 or later.
 ## Design
 
 [docs/DESIGN.md](docs/DESIGN.md) — what is measured, why, and how it was verified against the Sitecore assemblies of each version.
+
+## Releases
+
+Plain SemVer; each package's version lives in its csproj (`<Version>`) and is at 1.2.x or higher.
+Tags are `v<semver>` and publish only the packages at that version. See [CHANGELOG.md](CHANGELOG.md)
+and [docs/RELEASE.md](docs/RELEASE.md).
