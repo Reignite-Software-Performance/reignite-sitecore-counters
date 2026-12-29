@@ -6,6 +6,7 @@
   <PropertyGroup>
     <TargetFramework>net462</TargetFramework>
     <RootNamespace>Reignite.Sitecore.Counters.Hooks</RootNamespace>
+    <Version>1.2.0</Version>
     <PackageId>Reignite.Sitecore.Counters.XConnect</PackageId>
     <Title>Reignite Sitecore Performance Counters - XConnect timing</Title>
     <Description>Opt-in xConnect client call timing for Reignite.Sitecore.Counters (Sitecore 10.2 - 10.4): xconnect-request-ms, xconnect-request-count, xconnect-request-errors-count. Enabled with one web.config appSetting.</Description>

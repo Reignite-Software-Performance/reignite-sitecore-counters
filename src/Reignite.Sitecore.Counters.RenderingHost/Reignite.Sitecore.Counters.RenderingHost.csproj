@@ -5,6 +5,7 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <RootNamespace>Reignite.Sitecore.Counters.RenderingHost</RootNamespace>
     <IsPackable>true</IsPackable>
+    <Version>1.2.0</Version>
     <PackageId>Reignite.Sitecore.Counters.RenderingHost</PackageId>
     <Description>Performance counters for Sitecore ASP.NET Core rendering hosts (headless XP/XM and XM Cloud): Layout Service and Experience Edge latency, errors and throttling, and page render time split from layout fetch time. Published as EventCounters and a Meter named Reignite.Sitecore.</Description>
     <PackageTags>sitecore;headless;xmcloud;rendering-host;performance;eventcounters;metrics;telemetry</PackageTags>

@@ -6,6 +6,7 @@
   <PropertyGroup>
     <TargetFramework>net462</TargetFramework>
     <RootNamespace>Reignite.Sitecore.Counters.Hooks</RootNamespace>
+    <Version>1.2.0</Version>
     <PackageId>Reignite.Sitecore.Counters.Solr</PackageId>
     <Title>Reignite Sitecore Performance Counters - Solr timing</Title>
     <Description>Opt-in Solr query timing for Reignite.Sitecore.Counters (Sitecore 9.3 - 10.4): search-query-ms, search-query-count, search-query-errors-count. Installing it enables it.</Description>
