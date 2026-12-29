@@ -9,6 +9,8 @@ Performance counters for Sitecore, published as the **`Reignite.Sitecore`** Even
 
 Free for development, testing, staging and evaluation. **Production use requires an active Reignite plan** — see [LICENSE](LICENSE) and [NOTICE](NOTICE).
 
+Copyright (c) 2025-2027 Reignite Software Performance. All rights reserved.
+
 ## Sitecore XP / XM (`Reignite.Sitecore.Counters`)
 
 Install the package into the web project. It adds the config patch `App_Config/Include/zzz.Reignite/Reignite.Sitecore.Counters.config` (packages.config projects get it copied on install; PackageReference projects get it as a linked item that a publish writes out). Nothing else to change. It does not reference Sitecore at runtime beyond what your site already has.

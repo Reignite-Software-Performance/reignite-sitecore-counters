@@ -7,7 +7,7 @@
   <PropertyGroup>
     <Authors>Reignite Software Performance</Authors>
     <Company>Reignite Software Performance</Company>
-    <Copyright>Copyright (c) Reignite Software Performance. All rights reserved.</Copyright>
+    <Copyright>Copyright (c) 2025-2027 Reignite Software Performance. All rights reserved.</Copyright>
     <!-- Reignite Source-Available License: free for development/test/staging/evaluation,
          an active Reignite plan for production. A license FILE, not an SPDX expression. -->
     <PackageLicenseFile>LICENSE</PackageLicenseFile>
@@ -16,6 +16,7 @@
     <RepositoryUrl>https://github.com/Reignite-Software-Performance/reignite-sitecore-counters</RepositoryUrl>
     <RepositoryType>git</RepositoryType>
     <PackageReadmeFile>README.md</PackageReadmeFile>
+    <PackageIcon>icon.png</PackageIcon>
     <PackageTags>reignite;sitecore;performance;counters</PackageTags>
 
     <!-- Symbols + SourceLink (SourceLink.GitHub ships in the .NET SDK). Symbol packages (.snupkg) are
@@ -46,6 +47,7 @@
 
   <ItemGroup Condition="'$(IsPackable)' == 'true'">
     <None Include="$(MSBuildThisFileDirectory)README.md" Pack="true" PackagePath="\" Visible="false" />
+    <None Include="$(MSBuildThisFileDirectory)packaging/icon.png" Pack="true" PackagePath="\" Visible="false" />
     <None Include="$(MSBuildThisFileDirectory)LICENSE" Pack="true" PackagePath="\" Visible="false" />
     <None Include="$(MSBuildThisFileDirectory)NOTICE" Pack="true" PackagePath="\" Visible="false" />
   </ItemGroup>

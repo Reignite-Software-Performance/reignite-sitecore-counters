@@ -31,7 +31,13 @@ async function fetchPublished(packages) {
 const packages = L.readPackages(root);
 
 if (cmd === 'check-packaging') {
-  const errs = L.checkPackaging(readFileSync(join(root, 'Directory.Build.props'), 'utf8'), packages, cfg.minimumVersion);
+  const read = (f, enc) => { try { return readFileSync(join(root, f), enc); } catch { return null; } };
+  const props = readFileSync(join(root, 'Directory.Build.props'), 'utf8');
+  const errs = [
+    ...L.checkPackaging(props, packages, cfg.minimumVersion),
+    ...L.checkCopyrightYears(Object.fromEntries(L.YEAR_CHECKED_FILES.map((f) => [f, read(f, 'utf8')]))),
+    ...L.checkPackageIcon(props, read('packaging/icon.png')),
+  ];
   if (errs.length) fail(errs);
   console.log(`packaging ok: ${packages.map((p) => `${p.id}@${p.version}`).join(', ')}`);
 } else if (cmd === 'publish-plan') {
