@@ -42,10 +42,17 @@ if (cmd === 'check-packaging') {
   console.log(`publishing: ${selected.map((p) => `${p.id}@${p.version}`).join(', ')}`);
   if (process.env.GITHUB_OUTPUT) appendFileSync(process.env.GITHUB_OUTPUT, `ids=${selected.map((p) => p.id).join(' ')}\n`);
 } else if (cmd === 'weekly') {
+  // A shallow clone makes `git log -S` name the shallow boundary as the commit that introduced the
+  // version, so every version would look brand new and the check would pass for the wrong reason.
+  if (execFileSync('git', ['rev-parse', '--is-shallow-repository'], { cwd: root, encoding: 'utf8' }).trim() === 'true') {
+    fail(['shallow clone: cannot tell when the version landed. Check out with fetch-depth: 0.']);
+  }
   const aheadSince = (p) => {
     const iso = execFileSync('git', ['log', '-1', '--format=%cI', `-S<Version>${p.version}</Version>`, '--', p.path],
       { cwd: root, encoding: 'utf8' }).trim();
-    return iso || new Date().toISOString();
+    // No fallback to "now": that would report a version of unknown age as brand new.
+    if (!iso) fail([`${p.id}: no commit on this branch introduced <Version>${p.version}</Version> in ${p.path}`]);
+    return iso;
   };
   const rows = L.evaluateWeekly(packages, await fetchPublished(packages), { maxAheadDays: cfg.maxAheadDays, now: new Date(), aheadSince });
   let bad = false;
