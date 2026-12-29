@@ -44,21 +44,33 @@ jobs:
             8.0.x
             10.0.x
 
-      - name: Tag must match the package version and be on main
+      - name: Tag must be on main
         if: startsWith(github.ref, 'refs/tags/v')
         shell: bash
         run: |
           set -euo pipefail
-          tag="${GITHUB_REF_NAME#v}"
-          version=$(sed -n 's:.*<Version>\(.*\)</Version>.*:\1:p' Directory.Build.props | head -1)
-          if [ "$tag" != "$version" ]; then
-            echo "::error::tag v$tag does not match Directory.Build.props Version $version"
-            exit 1
-          fi
           if ! git merge-base --is-ancestor "$GITHUB_SHA" origin/main; then
             echo "::error::tagged commit is not reachable from main"
             exit 1
           fi
+
+      - name: Packaging metadata check
+        shell: bash
+        run: node scripts/release.mjs check-packaging
+
+      # Tag v<semver> must equal the csproj <Version> of every package it publishes (patch is
+      # independent per package, so a tag selects the packages at that version). Also fails if that
+      # version already exists on nuget.org or is lower than the highest published.
+      - name: Select packages and check version drift
+        id: plan
+        shell: bash
+        run: |
+          tag=""
+          if [[ "$GITHUB_REF" == refs/tags/v* ]]; then tag="$GITHUB_REF_NAME"; fi
+          node scripts/release.mjs publish-plan --tag "$tag"
+
+      - name: Release script tests
+        run: node --test "scripts/**/*.test.mjs"
 
       - name: Restore
         run: dotnet restore Reignite.Sitecore.Counters.slnx
@@ -105,7 +117,7 @@ jobs:
         run: |
           set -euo pipefail
           shopt -s nullglob
-          for id in $EXPECTED_PACKAGES; do
+          for id in ${{ steps.plan.outputs.ids }}; do
             match=("nupkg/${id}."[0-9]*.nupkg)
             echo "Pushing ${match[0]}"
             dotnet nuget push "${match[0]}" \
